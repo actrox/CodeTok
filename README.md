@@ -1,5 +1,7 @@
 # CodeTok
 
+[在线使用](https://actrox.github.io/CodeTok/) · [下载 Android APK](https://github.com/actrox/CodeTok/releases/latest) · [设计与开发说明](./CodeTok-开发文档.md)
+
 像刷短视频一样刷代码理解题：一屏一题，读代码、选答案、看解析，再用 FSRS 安排复习。
 
 纯静态 Web / PWA，无后端、无登录、无遥测。题目可以来自预置 seed 题库，也可以由你在浏览器里配置的 OpenAI-compatible AI 现场生成。所有卡片、作答记录和生成记录都保存在当前浏览器的 IndexedDB 里；API Key 只以 AES-GCM 密文存储，加密密钥是不可导出的 CryptoKey。
@@ -335,3 +337,4 @@ CodeTok 与 FlashTok 共享思路：OpenAI-compatible 客户端、BYOK 安全策
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。
+
