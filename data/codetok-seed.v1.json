@@ -1,0 +1,2511 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T18:25:57.464Z",
+  "promptVersion": "codetok.seed.v1",
+  "model": "seed-v1",
+  "cards": [
+    {
+      "id": "js-closure-counter",
+      "language": "javascript",
+      "topic": "闭包",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "function createCounter() {\n  let count = 0;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = createCounter();\nconsole.log(next(), next(), next());",
+      "question": "createCounter 返回的函数连续调用三次，控制台会输出什么？",
+      "options": [
+        "1 2 3",
+        "0 1 2",
+        "1 1 1",
+        "3 3 3"
+      ],
+      "answerIndex": 0,
+      "explanation": "返回的函数闭包捕获了 createCounter 调用时创建的局部变量 count，每次调用都会修改同一个 count，因此三次依次返回 1、2、3。若每次调用都从 0 开始，说明没有共享这份闭包状态。",
+      "tags": [
+        "闭包",
+        "函数",
+        "作用域"
+      ],
+      "expectedOutput": "1 2 3",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "0acc0a5f88013a3df93d0bfdbb2a3f042a36c44cd1d5848febe7ed86d5c12fb6",
+      "createdAt": 1798136757464
+    },
+    {
+      "id": "js-hoisting-order",
+      "language": "javascript",
+      "topic": "变量提升",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "console.log(typeof greet, typeof later);\n\nfunction greet() {\n  return \"hi\";\n}\n\nvar later = 1;",
+      "question": "代码执行后，两次 typeof 检查的结果依次是什么？",
+      "options": [
+        "undefined undefined",
+        "function undefined",
+        "function number",
+        "undefined number"
+      ],
+      "answerIndex": 1,
+      "explanation": "函数声明在进入作用域时就被整体提升，因此 greet 在打印时已经可用，typeof 得到 function；var 只提升声明而不提升赋值，later 此时的值是 undefined。把 var 换成 let 会因暂时性死区而抛错。",
+      "tags": [
+        "变量提升",
+        "函数声明",
+        "作用域"
+      ],
+      "expectedOutput": "function undefined",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "1efa19699883c0285d69a17c8eab09aea4551c2e348422018b732dd661631eff",
+      "createdAt": 1798136757463
+    },
+    {
+      "id": "js-this-arrow",
+      "language": "javascript",
+      "topic": "this 绑定",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "const counter = {\n  value: 3,\n  start() {\n    const double = () => this.value * 2;\n    return double();\n  },\n};\n\nconsole.log(counter.start());",
+      "question": "调用 counter.start() 后控制台输出什么？",
+      "options": [
+        "3",
+        "NaN",
+        "6",
+        "undefined"
+      ],
+      "answerIndex": 2,
+      "explanation": "start 作为对象方法调用时 this 指向 counter；箭头函数没有自己的 this，会继承外层 start 的 this，因此 double() 中的 this.value 是 3，返回 6。",
+      "tags": [
+        "this",
+        "箭头函数",
+        "对象方法"
+      ],
+      "expectedOutput": "6",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "6b67b8ca54bd1a27ca74e99bf31a4ae1b3d205b5377112d9b1388840eacb81ee",
+      "createdAt": 1798136757462
+    },
+    {
+      "id": "js-prototype-method",
+      "language": "javascript",
+      "topic": "原型链",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "function Dog(name) {\n  this.name = name;\n}\n\nDog.prototype.bark = function () {\n  return this.name + \" barks\";\n};\n\nconst dog = new Dog(\"Rex\");\nconsole.log(dog.bark(), Object.hasOwn(dog, \"bark\"));",
+      "question": "调用 dog.bark() 并检查自有属性后，控制台输出什么？",
+      "options": [
+        "Rex barks true",
+        "undefined false",
+        "undefined true",
+        "Rex barks false"
+      ],
+      "answerIndex": 3,
+      "explanation": "bark 挂在 Dog.prototype 上，实例 dog 通过原型链找到它；因此 dog.bark() 返回 'Rex barks'，而 bark 不是 dog 的自有属性，Object.hasOwn 返回 false。",
+      "tags": [
+        "原型链",
+        "构造函数",
+        "对象属性"
+      ],
+      "expectedOutput": "Rex barks false",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "944d7b7c73f7f48640a4a87526fbd5e7dd98d9d87e30497ee9a0d71faab6e633",
+      "createdAt": 1798136757461
+    },
+    {
+      "id": "js-coercion-plus-minus",
+      "language": "javascript",
+      "topic": "类型转换",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "console.log(1 + \"2\", \"5\" - 2, [] + {});",
+      "question": "表达式 1 + '2'、'5' - 2 与 [] + {} 的结果依次是什么？",
+      "options": [
+        "3 3 [object Object]",
+        "12 3 [object Object]",
+        "12 3 object Object",
+        "12 NaN [object Object]"
+      ],
+      "answerIndex": 1,
+      "explanation": "加号遇到字符串会做字符串拼接，1 + '2' 得到 '12'；减号只做数值运算，'5' - 2 得到 3；数组转成空字符串，普通对象转成 '[object Object]'，所以 [] + {} 得到 '[object Object]'。",
+      "tags": [
+        "类型转换",
+        "运算符",
+        "隐式转换"
+      ],
+      "expectedOutput": "12 3 [object Object]",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "594dd54434f7a7bc79314d18a92a1c5a142cede79d786b002b5d2c28ea6fefbf",
+      "createdAt": 1798136757460
+    },
+    {
+      "id": "js-event-loop-order",
+      "language": "javascript",
+      "topic": "事件循环",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");",
+      "question": "同步代码、定时器回调和 Promise 回调混合执行时，控制台最终按什么顺序输出？",
+      "options": [
+        "A、D、C、B",
+        "A、D、B、C",
+        "A、B、C、D",
+        "A、C、D、B"
+      ],
+      "answerIndex": 0,
+      "explanation": "同步代码先执行，输出 A 和 D。setTimeout 回调进入宏任务队列，Promise.then 回调进入微任务队列；当前同步代码结束后先清空微任务输出 C，再执行宏任务输出 B，因此顺序为 A、D、C、B。",
+      "tags": [
+        "事件循环",
+        "宏任务",
+        "微任务"
+      ],
+      "expectedOutput": "A\nD\nC\nB",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "d33329d05e7d4e380d9651f54c7e8ec23fb7904d8124bcaf85ee867d4a08429b",
+      "createdAt": 1798136757459
+    },
+    {
+      "id": "js-async-await-order",
+      "language": "javascript",
+      "topic": "微任务",
+      "kind": "predict_output",
+      "difficulty": 3,
+      "code": "async function run() {\n  console.log(\"1\");\n  await null;\n  console.log(\"2\");\n}\n\nconsole.log(\"3\");\nrun();\nPromise.resolve().then(() => console.log(\"4\"));\nconsole.log(\"5\");",
+      "question": "async 函数、await 与 Promise.then 混合执行时，控制台最终按什么顺序输出？",
+      "options": [
+        "3、1、2、5、4",
+        "3、5、1、2、4",
+        "1、3、5、2、4",
+        "3、1、5、2、4"
+      ],
+      "answerIndex": 3,
+      "explanation": "先执行同步代码，依次输出 3、1、5。await 之后的续体会进入微任务队列，Promise.then 的回调也进入微任务队列；await 先产生续体，所以它排在 then 之前，随后依次输出 2、4。",
+      "tags": [
+        "async/await",
+        "微任务",
+        "事件循环"
+      ],
+      "expectedOutput": "3\n1\n5\n2\n4",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "7dea861bbfd6959fd2157fbe2ceb3e5d4a2165236c1c0c8c11fd2d38cb4ac8cf",
+      "createdAt": 1798136757458
+    },
+    {
+      "id": "js-array-chain",
+      "language": "javascript",
+      "topic": "数组方法",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "const nums = [1, 2, 3, 4, 5];\nconst result = nums\n  .filter((n) => n % 2 === 1)\n  .map((n) => n * 3)\n  .reduce((sum, n) => sum + n, 0);\nconsole.log(result);",
+      "question": "filter、map 和 reduce 链式调用后，控制台输出什么？",
+      "options": [
+        "21",
+        "27",
+        "15",
+        "18"
+      ],
+      "answerIndex": 1,
+      "explanation": "filter 保留奇数得到 [1,3,5]，map 将每项乘以 3 得到 [3,9,15]，reduce 从初始值 0 开始累加，最终得到 27。链式调用中的每一步都返回新数组，不会修改 nums。",
+      "tags": [
+        "数组方法",
+        "filter",
+        "map",
+        "reduce"
+      ],
+      "expectedOutput": "27",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "a42fe0774eaf67e99f3824246809651d625f159d2da0de1726355404746bede7",
+      "createdAt": 1798136757457
+    },
+    {
+      "id": "js-generator-next",
+      "language": "javascript",
+      "topic": "生成器",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "function* numbers() {\n  yield 1;\n  yield 2;\n  return 3;\n}\n\nconst it = numbers();\nconsole.log(\n  it.next().value,\n  it.next().value,\n  it.next().value,\n  it.next().done\n);",
+      "question": "连续调用四次 next() 后，控制台输出什么？",
+      "options": [
+        "1 2 undefined false",
+        "1 2 3 false",
+        "1 2 3 true",
+        "1 2 undefined true"
+      ],
+      "answerIndex": 2,
+      "explanation": "前两次 next() 依次产出 yield 的 1 和 2；第三次 next() 执行 return 3，得到 { value: 3, done: true }；生成器结束后再调用 next()，done 仍为 true。因此输出 '1 2 3 true'。",
+      "tags": [
+        "生成器",
+        "yield",
+        "迭代器"
+      ],
+      "expectedOutput": "1 2 3 true",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "b40a3a6082968e1eca6eee742577df0e3b8aba63d88da3b80b31dceb19517e93",
+      "createdAt": 1798136757456
+    },
+    {
+      "id": "js-promise-catch-chain",
+      "language": "javascript",
+      "topic": "Promise 链",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "Promise.resolve(1)\n  .then((v) => v + 1)\n  .then(() => {\n    throw new Error(\"boom\");\n  })\n  .catch((e) => e.message)\n  .then((v) => console.log(v, \"done\"));\n\nconsole.log(\"sync\");",
+      "question": "控制台输出内容及顺序是什么？",
+      "options": [
+        "先输出 boom done，后输出 sync",
+        "只输出 sync",
+        "先输出 sync，后输出 Error: boom",
+        "先输出 sync，后输出 boom done"
+      ],
+      "answerIndex": 3,
+      "explanation": "同步代码先输出 sync。Promise.resolve(1).then 得到 2，随后抛出的错误沿链传给 catch；catch 返回错误消息 'boom'，使链恢复为 fulfilled，最后一个 then 输出 'boom done'。",
+      "tags": [
+        "Promise",
+        "catch",
+        "异步"
+      ],
+      "expectedOutput": "sync\nboom done",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "17b5e8c95965393681743ef15eb61aadd550dd7718a99d5e84e7d2091165070d",
+      "createdAt": 1798136757455
+    },
+    {
+      "id": "js-getter-recompute",
+      "language": "javascript",
+      "topic": "getter 访问器",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "const user = {\n  first: \"Li\",\n  last: \"Ming\",\n  get fullName() {\n    return this.first + \" \" + this.last;\n  },\n};\n\nuser.first = \"Wang\";\nconsole.log(user.fullName);",
+      "question": "修改 user.first 后，user.fullName 输出什么？",
+      "options": [
+        "Wang Ming",
+        "Li Ming",
+        "undefined Ming",
+        "Wang"
+      ],
+      "answerIndex": 0,
+      "explanation": "getter 在每次读取 user.fullName 时都会重新执行，读取当前的 this.first 和 this.last。修改 first 后 getter 返回 'Wang Ming'，说明 getter 的结果不会被缓存成旧值。",
+      "tags": [
+        "getter",
+        "对象",
+        "属性访问"
+      ],
+      "expectedOutput": "Wang Ming",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "fa5cff58d3b2d5e1caea2adab13b98c7fe9703a2ec7dfb73e543889dbcc84ab8",
+      "createdAt": 1798136757454
+    },
+    {
+      "id": "js-destructuring-defaults",
+      "language": "javascript",
+      "topic": "解构赋值",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "const [a, , b = 10, ...rest] = [1, 2];\nconsole.log(a, b, rest.length);",
+      "question": "数组解构后，控制台输出什么？",
+      "options": [
+        "1 undefined 0",
+        "1 2 0",
+        "1 10 0",
+        "1 10 1"
+      ],
+      "answerIndex": 2,
+      "explanation": "数组解构按位置取值，第二项被空位跳过；第三项不存在，触发默认值 10；剩余元素为空，rest 是空数组，所以长度为 0。最终输出 '1 10 0'。",
+      "tags": [
+        "解构赋值",
+        "默认值",
+        "剩余参数"
+      ],
+      "expectedOutput": "1 10 0",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "63692d0517abd053b943d829f520a35a909b7ac95c0f61cabe6353740453c761",
+      "createdAt": 1798136757453
+    },
+    {
+      "id": "js-optional-chaining",
+      "language": "javascript",
+      "topic": "可选链",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "const config = {\n  server: { port: 8080 },\n  plugins: null,\n};\n\nconsole.log(\n  config.server?.port,\n  config.plugins?.enabled,\n  config.missing?.()\n);",
+      "question": "可选链表达式读取 config 时，控制台输出什么？",
+      "options": [
+        "8080 null undefined",
+        "8080 undefined undefined",
+        "8080 undefined TypeError",
+        "undefined undefined undefined"
+      ],
+      "answerIndex": 1,
+      "explanation": "可选链遇到 null 或 undefined 会立即短路并返回 undefined，而不是继续访问属性或调用，因此 plugins 为 null、missing 不存在时都不会抛出 TypeError。server.port 正常读取为 8080。",
+      "tags": [
+        "可选链",
+        "null",
+        "undefined"
+      ],
+      "expectedOutput": "8080 undefined undefined",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "efd86ab237cd0125233c935f525cd98aed6c218aceadb2eb865b4f7a3957656f",
+      "createdAt": 1798136757452
+    },
+    {
+      "id": "js-tdz-typeof",
+      "language": "javascript",
+      "topic": "暂时性死区",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "function read() {\n  console.log(typeof value);\n  let value = \"ready\";\n}\n\ntry {\n  read();\n} catch (error) {\n  console.log(error.name);\n}",
+      "question": "调用 read() 后，控制台输出什么？",
+      "options": [
+        "undefined",
+        "string",
+        "TypeError",
+        "ReferenceError"
+      ],
+      "answerIndex": 3,
+      "explanation": "let 声明会创建块级绑定，但在声明执行前处于暂时性死区。即使使用 typeof，读取该绑定也会抛出 ReferenceError，因此 catch 中输出 error.name 的值 'ReferenceError'。",
+      "tags": [
+        "暂时性死区",
+        "let",
+        "typeof"
+      ],
+      "expectedOutput": "ReferenceError",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "d8b1c07622bca2a11861a5149ac15f3b2cb469e1ad7ce415a976910d4963b1f2",
+      "createdAt": 1798136757451
+    },
+    {
+      "id": "js-symbol-property",
+      "language": "javascript",
+      "topic": "Symbol 类型",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "const id = Symbol(\"id\");\nconst user = {\n  name: \"Ada\",\n  [id]: 42,\n};\n\nconsole.log(Object.keys(user));\nconsole.log(JSON.stringify(user));",
+      "question": "关于 user 中的 Symbol 属性 [id]，下列哪项描述正确？",
+      "options": [
+        "id 会出现在 Object.keys(user) 中，但不会出现在 JSON.stringify(user) 的结果中",
+        "Object.keys(user) 只返回 ['name']，JSON.stringify(user) 也不会包含 id 属性",
+        "for...in 可以枚举到 id，所以 JSON.stringify(user) 也会包含它",
+        "Object.keys(user) 会返回 ['name', 'id']，其中 'id' 是 Symbol 的描述字符串"
+      ],
+      "answerIndex": 1,
+      "explanation": "Symbol 属性键不会被 Object.keys、for...in 或 JSON.stringify 包含，这些操作只处理字符串键；要访问它需要用 Object.getOwnPropertySymbols 或直接使用同一个 Symbol。因此常规枚举和序列化只看到 name。",
+      "tags": [
+        "Symbol",
+        "对象",
+        "JSON"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "d585ad49ddecd96ad3d5bde3cec6aeb77b28f6462676a5427d008643c0f9d0eb",
+      "createdAt": 1798136757450
+    },
+    {
+      "id": "js-map-parseint-bug",
+      "language": "javascript",
+      "topic": "数组 map 回调",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "const result = [\"1\", \"2\", \"3\"].map(parseInt);\nconsole.log(result);",
+      "question": "代码输出不是 [1, 2, 3]，原因是什么？",
+      "options": [
+        "parseInt 只接受字符串参数，数组元素会先被转成 number",
+        "map 的返回值总会被转换成字符串",
+        "map 会把元素、索引和原数组一起传给 parseInt，索引被当作第二个参数 radix",
+        "parseInt 在解析大于 1 的数字时总是返回 NaN"
+      ],
+      "answerIndex": 2,
+      "explanation": "map 回调会收到 (元素, 索引, 原数组) 三个参数，而 parseInt 的第二个参数是进制 radix。三组调用相当于 parseInt('1', 0)、parseInt('2', 1)、parseInt('3', 2)：后两者因进制非法或数字越界得到 NaN，实际输出 [1, NaN, NaN]。",
+      "tags": [
+        "数组方法",
+        "parseInt",
+        "回调参数"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "67effb4af5efa5439ff79dcabfb412994013af664ee9a14ab29c2d1fe8070681",
+      "createdAt": 1798136757449
+    },
+    {
+      "id": "js-object-assign-shallow",
+      "language": "javascript",
+      "topic": "浅拷贝",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "const original = {\n  name: \"Ada\",\n  address: { city: \"London\" },\n};\n\nconst copy = Object.assign({}, original);\ncopy.address.city = \"Paris\";\n\nconsole.log(original.address.city);",
+      "question": "修改 copy.address.city 后，original.address.city 会变成什么？",
+      "options": [
+        "Paris，因为 Object.assign 只做浅拷贝，嵌套对象仍共享引用",
+        "London，因为 Object.assign 会递归复制所有嵌套对象",
+        "undefined，因为修改 copy 会删除 original 的 address",
+        "London，因为只有数组元素会共享引用，普通对象不会"
+      ],
+      "answerIndex": 0,
+      "explanation": "Object.assign 只复制对象顶层的可枚举属性，address 属性复制的是同一个嵌套对象引用，所以 copy.address 与 original.address 指向同一对象。修改 city 会影响 original；要深层隔离需要手动复制嵌套结构或使用深拷贝。",
+      "tags": [
+        "对象",
+        "浅拷贝",
+        "引用"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "a656dcd4bd3ace8eff67b366c192a32cc75d89796e0b5888c76001ccbf23cb21",
+      "createdAt": 1798136757448
+    },
+    {
+      "id": "js-set-duplicate-complexity",
+      "language": "javascript",
+      "topic": "时间复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "function hasDuplicate(nums) {\n  const seen = new Set();\n  for (const num of nums) {\n    if (seen.has(num)) {\n      return true;\n    }\n    seen.add(num);\n  }\n  return false;\n}",
+      "question": "对长度为 n 的数组 nums，hasDuplicate 的平均时间复杂度是多少？",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answerIndex": 2,
+      "explanation": "循环最多遍历 n 个元素，每次循环中 Set 的 has 和 add 平均都是 O(1)，总时间与元素个数成正比，因此平均时间复杂度是 O(n)，额外空间复杂度为 O(n)。最坏情况下哈希冲突可能让单次操作退化，这里按平均情况判断。",
+      "tags": [
+        "时间复杂度",
+        "Set",
+        "数组"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "4c6911350d6f2b5b110716879e7811249003492d91d2b631a792a9488a332f1d",
+      "createdAt": 1798136757447
+    },
+    {
+      "id": "ts-narrowing-unknown",
+      "language": "typescript",
+      "topic": "类型收窄",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "function shout(value: unknown) {\n  if (typeof value === \"string\") {\n    return value.toUpperCase();\n  }\n  return \"unsupported\";\n}\n\nconsole.log(shout(\"code\"), shout(42));",
+      "question": "调用 shout('code') 和 shout(42) 后，控制台输出什么？",
+      "options": [
+        "CODE 42",
+        "code unsupported",
+        "CODE unsupported",
+        "TypeError"
+      ],
+      "answerIndex": 2,
+      "explanation": "typeof value === 'string' 时，TypeScript 把 unknown 收窄为 string，才能调用 toUpperCase；其他类型走返回 unsupported 的分支。因此运行输出 'CODE unsupported'。如果不做收窄，unknown 上不能直接访问字符串方法。",
+      "tags": [
+        "类型收窄",
+        "unknown",
+        "typeof"
+      ],
+      "expectedOutput": "CODE unsupported",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "7c4f19ad9a8d9bf0517456976ae7eba8dd53d47dd622826d113804f5843e4fb4",
+      "createdAt": 1798136757446
+    },
+    {
+      "id": "ts-generics-keyof",
+      "language": "typescript",
+      "topic": "泛型",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "function getValue<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}\n\nconst user = { name: \"Ada\", age: 30 };\nconst age = getValue(user, \"age\");\nconst userName = getValue(user, \"name\");\nconsole.log(age + 1, userName.toUpperCase());",
+      "question": "age 和 userName 的推断类型分别是什么？",
+      "options": [
+        "number 和 string",
+        "string 和 number",
+        "number 和 number",
+        "unknown 和 unknown"
+      ],
+      "answerIndex": 0,
+      "explanation": "K 被约束为 T 的键，返回类型 T[K] 会按传入的键精确取值。key 为 'age' 时 T[K] 是 number，为 'name' 时是 string，因此 age 是 number、userName 是 string。",
+      "tags": [
+        "泛型",
+        "keyof",
+        "类型推断"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "eb726cfe0bfa316440a9c3c96457cbabc37b8f396760346b2db18bdcd2ed7bc4",
+      "createdAt": 1798136757445
+    },
+    {
+      "id": "ts-structural-extra-prop",
+      "language": "typescript",
+      "topic": "结构化类型",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "interface Point {\n  x: number;\n  y: number;\n}\n\nfunction sumPoint(p: Point): number {\n  return p.x + p.y;\n}\n\nconst p = { x: 1, y: 2, z: 3 };\nconsole.log(sumPoint(p));",
+      "question": "把带有额外属性 z 的 p 传入 sumPoint 会发生什么？",
+      "options": [
+        "编译报错，因为 p 缺少 Point 要求的属性",
+        "编译通过并输出 3，结构化类型只要求具备所需成员",
+        "编译报错，因为 p 的属性数量必须与 Point 完全一致",
+        "编译通过并输出 6，z 也会参与求和"
+      ],
+      "answerIndex": 1,
+      "explanation": "TypeScript 采用结构化类型，只要值的类型包含 Point 所需的 x 和 y 成员即可赋值；变量 p 的多余属性不会触发对象字面量的多余属性检查。函数只访问 x 和 y，运行时输出 3。",
+      "tags": [
+        "结构化类型",
+        "接口",
+        "类型兼容"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "605c0b17a5ad1b6f382210481e735bcdc46b98f88b21825ddce46588661bca10",
+      "createdAt": 1798136757444
+    },
+    {
+      "id": "ts-discriminated-union",
+      "language": "typescript",
+      "topic": "可辨识联合",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "type Result =\n  | { status: \"success\"; data: string }\n  | { status: \"error\"; message: string };\n\nfunction render(result: Result): string {\n  if (result.status === \"success\") {\n    return result.data.toUpperCase();\n  }\n  return result.message;\n}",
+      "question": "在 if 分支内，为什么可以访问 result.data 而不能访问 result.message？",
+      "options": [
+        "因为 data 是可选属性，message 是必选属性",
+        "status 是字面量判别属性，比较后联合类型被收窄到具体成员",
+        "因为函数参数默认是 any，属性检查被推迟到运行时",
+        "因为 status 的值会在运行时被转换成布尔值"
+      ],
+      "answerIndex": 1,
+      "explanation": "status 在每个联合成员中都是不同的字面量类型，构成可辨识联合。比较 status 为 'success' 后，TypeScript 依据判别属性把 result 收窄为带 data 的成员，因此访问 result.data 合法，访问 result.message 则不行。",
+      "tags": [
+        "可辨识联合",
+        "类型收窄",
+        "字面量类型"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "4a2fefa7128dd58aa3fde180a24da700fdf61b5088dd8893220ae40351bd6f28",
+      "createdAt": 1798136757443
+    },
+    {
+      "id": "ts-unknown-vs-any",
+      "language": "typescript",
+      "topic": "unknown 与 any",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "const safe: unknown = \"hello\";\nconst loose: any = \"hello\";\n\nconsole.log(loose.length, typeof safe);",
+      "question": "如果尝试读取 safe.length，TypeScript 会如何反应？",
+      "options": [
+        "编译报错，因为 unknown 不能直接访问属性；any 则跳过检查",
+        "编译通过，运行时输出 5",
+        "编译报错，因为 unknown 不能接收字符串赋值",
+        "编译报错，因为 any 也不能直接访问属性"
+      ],
+      "answerIndex": 0,
+      "explanation": "unknown 是类型安全的顶层类型，使用前必须通过 typeof、类型断言等方式收窄，直接访问 safe.length 无法通过编译；any 会关闭类型检查，loose.length 可以编译，但运行时仍有风险。给 unknown 赋字符串本身是合法的。",
+      "tags": [
+        "unknown",
+        "any",
+        "类型安全"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "d87455c11a8c9e9b38c1845076999004055d8ba7f200fbb2fa8249b645661bde",
+      "createdAt": 1798136757442
+    },
+    {
+      "id": "ts-readonly-assignment",
+      "language": "typescript",
+      "topic": "readonly 只读属性",
+      "kind": "bug",
+      "difficulty": 1,
+      "code": "type User = {\n  readonly id: number;\n  name: string;\n};\n\nconst user: User = { id: 1, name: \"Ada\" };\nuser.name = \"Grace\";\nuser.id = 2;",
+      "question": "TypeScript 会对哪一行报编译错误？",
+      "options": [
+        "const user: User = { id: 1, name: \"Ada\" };",
+        "user.name = \"Grace\";",
+        "user.id = 2;",
+        "不会报错，readonly 只在运行时生效"
+      ],
+      "answerIndex": 2,
+      "explanation": "readonly id 表示 id 只能在初始化对象时赋值，之后不能通过该类型的引用修改，所以 user.id = 2 会触发编译错误。name 不是只读属性，可以改成 'Grace'；类型初始化本身没有问题。",
+      "tags": [
+        "readonly",
+        "类型错误",
+        "对象类型"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "f08f439ea219168c326837c41bf3d242e1435383640d63dc090928ecc558a8a7",
+      "createdAt": 1798136757441
+    },
+    {
+      "id": "ts-inference-as-const",
+      "language": "typescript",
+      "topic": "类型推断",
+      "kind": "behavior",
+      "difficulty": 1,
+      "code": "const values = [1, \"two\", true];\nconst tuple = [1, \"two\", true] as const;\nconsole.log(values.length, tuple[1]);",
+      "question": "values 和 tuple 的推断类型分别是什么？",
+      "options": [
+        "(string | number | boolean)[] 和 readonly [1, 'two', true]",
+        "readonly (string | number | boolean)[] 和 readonly [1, 'two', true]",
+        "(string | number | boolean)[] 和 (string | number | boolean)[]",
+        "any[] 和 readonly [number, string, boolean]"
+      ],
+      "answerIndex": 0,
+      "explanation": "普通数组字面量没有 as const 时，TypeScript 会推断元素联合类型的可变数组 (string | number | boolean)[]；as const 会把字面量固定为 readonly 元组，元素类型收窄为字面量 1、'two' 和 true。",
+      "tags": [
+        "类型推断",
+        "as const",
+        "元组"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "9eae42ff6d635c6c939bb6fa52d812a3f6ef8e64ca8c65852a6b9d465a6ed2be",
+      "createdAt": 1798136757440
+    },
+    {
+      "id": "ts-satisfies-literal",
+      "language": "typescript",
+      "topic": "satisfies 操作符",
+      "kind": "behavior",
+      "difficulty": 3,
+      "code": "type Method = \"GET\" | \"POST\";\ntype Route = {\n  path: string;\n  method: Method;\n};\n\nconst route = {\n  path: \"/users\",\n  method: \"GET\",\n} satisfies Route;\n\nconsole.log(route.method);",
+      "question": "route.method 的静态类型是什么？",
+      "options": [
+        "string",
+        "Method",
+        "\"GET\"",
+        "unknown"
+      ],
+      "answerIndex": 2,
+      "explanation": "satisfies 会检查对象是否符合 Route，但不会像类型注解那样把变量类型拓宽为 Route。因为 method 被检查为合法的 'GET' 字面量，route.method 的静态类型保留为字面量类型 'GET'，而不是 string 或 Method。",
+      "tags": [
+        "satisfies",
+        "字面量类型",
+        "类型检查"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "676f9f0663b47c173cc122bb3880d87338550fff5e99c34c6eb31b39a8082d4d",
+      "createdAt": 1798136757439
+    },
+    {
+      "id": "ts-binary-search-complexity",
+      "language": "typescript",
+      "topic": "时间复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "function indexOf(items: readonly number[], target: number): number {\n  let low = 0;\n  let high = items.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (items[mid] === target) {\n      return mid;\n    }\n    if (items[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}",
+      "question": "对长度为 n 的有序数组调用 indexOf，时间复杂度是多少？",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answerIndex": 1,
+      "explanation": "每轮循环都把搜索区间缩小一半：先取中点，与目标比较后丢弃一半。最多进行约 log₂n 轮，因此时间复杂度是 O(log n)；数组已有序是二分查找成立的前提，若数组无序则不能直接使用该算法。",
+      "tags": [
+        "时间复杂度",
+        "二分查找",
+        "数组"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "f4f5d27261ab4b5a89b003bea9ce07e69320a4391d1c36fcbcfc544c6a9ac14f",
+      "createdAt": 1798136757438
+    },
+    {
+      "id": "ts-exhaustive-never",
+      "language": "typescript",
+      "topic": "穷尽检查",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "type Shape =\n  | { kind: \"circle\"; radius: number }\n  | { kind: \"square\"; side: number }\n  | { kind: \"triangle\"; base: number; height: number };\n\nfunction assertNever(value: never): never {\n  throw new Error(\"unexpected shape\");\n}\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case \"circle\":\n      return Math.PI * shape.radius ** 2;\n    case \"square\":\n      return shape.side ** 2;\n    default:\n      return assertNever(shape);\n  }\n}",
+      "question": "default 分支中的 assertNever(shape) 为什么会编译报错？",
+      "options": [
+        "因为 assertNever 的参数类型 never 不能接受任何实参",
+        "因为 area 的返回类型 number 与 never 不兼容",
+        "因为 shape.kind 在 default 分支被推断为 string",
+        "因为 switch 没有覆盖 triangle，default 分支的 shape 仍可能是 triangle，不能赋给 never"
+      ],
+      "answerIndex": 3,
+      "explanation": "Shape 有 circle、square、triangle 三个成员，switch 只处理了前两个，因此 default 中的 shape 仍可能是 triangle。assertNever 的参数是 never，triangle 不能赋给它，编译器会报错；补齐 triangle 分支后 default 中的 shape 才会收窄为 never。",
+      "tags": [
+        "可辨识联合",
+        "never",
+        "穷尽检查"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "15da740091a26ae9c16c88c2a71822ded14232f8df283a6e98c087351757cafe",
+      "createdAt": 1798136757437
+    },
+    {
+      "id": "py-mutable-default",
+      "language": "python",
+      "topic": "可变默认参数",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "def push(item, box=[]):\n    box.append(item)\n    return box\n\nprint(push(1))\nprint(push(2))",
+      "question": "以下代码两行输出依次是什么？",
+      "options": [
+        "第一行 [1]，第二行 [2]",
+        "第一行 [1]，第二行 [1, 2]",
+        "两行都输出 [1, 2]",
+        "抛出 TypeError，因为默认参数不能是列表"
+      ],
+      "answerIndex": 1,
+      "explanation": "默认参数在函数定义时只创建一次。第一次调用把 1 加入默认列表并返回 [1]；第二次调用复用同一个列表，加入 2 后输出 [1, 2]。若默认值写成 None 并在函数内创建新列表，可避免状态被多次调用共享。",
+      "tags": [
+        "默认参数",
+        "可变对象",
+        "Python"
+      ],
+      "expectedOutput": "[1]\n[1, 2]",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "e443fa8f9e804e3b0c2c759c8f59ef3b35d97bd4d721b9bfc02f8855aa7c79bf",
+      "createdAt": 1798136757436
+    },
+    {
+      "id": "py-late-binding-loop",
+      "language": "python",
+      "topic": "闭包晚绑定",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "actions = []\nfor i in range(3):\n    actions.append(lambda: i)\n\nprint([a() for a in actions])",
+      "question": "代码想得到 [0, 1, 2]，但实际不符预期。以下代码会输出什么？",
+      "options": [
+        "[0, 1, 2]",
+        "[0, 0, 0]",
+        "[2, 2, 2]",
+        "[1, 2, 3]"
+      ],
+      "answerIndex": 2,
+      "explanation": "lambda 的主体在调用时才读取闭包变量 i，三个函数共享同一个 i。循环结束后 i 为 2，因此每个调用都返回 2。把循环改成在默认参数或工厂函数中绑定当前值，例如 lambda i=i: i，才能得到 [0, 1, 2]。",
+      "tags": [
+        "闭包",
+        "lambda",
+        "循环"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "8354221722aa63f1bf7e09b905d74714a3b2e0bdf4b2c6e8cfb707f73c73e642",
+      "createdAt": 1798136757435
+    },
+    {
+      "id": "py-slice-step",
+      "language": "python",
+      "topic": "切片步长",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "word = \"code\"\nprint(word[::-1], word[1:3], word[-2:])",
+      "question": "关于「切片步长」，以下代码的输出是什么？",
+      "options": [
+        "code od de",
+        "edoc co de",
+        "edoc od ed",
+        "edoc od de"
+      ],
+      "answerIndex": 3,
+      "explanation": "切片 word[::-1] 使用步长 -1，得到反转字符串 edoc；word[1:3] 取索引 1、2，得到 od；word[-2:] 从倒数第二个字符取到末尾，得到 de。三个结果用空格分隔输出。",
+      "tags": [
+        "切片",
+        "字符串",
+        "步长"
+      ],
+      "expectedOutput": "edoc od de",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "5ba675e0ade718dc7a2e749377684801a92b77cae6be1e8e77508946f2c05935",
+      "createdAt": 1798136757434
+    },
+    {
+      "id": "py-comprehension-scope",
+      "language": "python",
+      "topic": "推导式作用域",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "x = 7\nvalues = [x * 2 for x in range(3)]\nprint(x, values)",
+      "question": "关于「推导式作用域」，以下代码的输出是什么？",
+      "options": [
+        "7 [0, 2, 4]",
+        "3 [0, 2, 4]",
+        "7 [2, 4, 6]",
+        "3 [2, 4, 6]"
+      ],
+      "answerIndex": 0,
+      "explanation": "在 Python 3 中，列表推导式有独立作用域，内部的 x 不会覆盖外层的 x，所以外层 x 仍为 7。推导式遍历 range(3)，依次得到 0、1、2，乘以 2 后列表为 [0, 2, 4]。",
+      "tags": [
+        "推导式",
+        "作用域",
+        "Python"
+      ],
+      "expectedOutput": "7 [0, 2, 4]",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "3f4b982bf78eb3be731f4c72708469d7c7a3a9f18570b8d6cd8e4333f4cf33e5",
+      "createdAt": 1798136757433
+    },
+    {
+      "id": "py-generator-exhaust",
+      "language": "python",
+      "topic": "生成器状态",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "def gen():\n    yield 1\n    yield 2\n    yield 3\n\ng = gen()\nprint(next(g))\nprint(sum(g))",
+      "question": "关于「生成器状态」，以下代码的输出是什么？",
+      "options": [
+        "两行依次是 1 和 6",
+        "两行依次是 1 和 3",
+        "两行依次是 1 和 5",
+        "抛出 StopIteration"
+      ],
+      "answerIndex": 2,
+      "explanation": "生成器是惰性的，第一次 next(g) 只执行到第一个 yield，返回 1 并暂停。随后 sum(g) 从暂停处继续，依次取出剩余 2、3，求和得到 5，因此第二行输出 5。",
+      "tags": [
+        "生成器",
+        "yield",
+        "惰性求值"
+      ],
+      "expectedOutput": "1\n5",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "0a208eeabeb1e5222a590b73d5d39dc8da92725748ea62846f31500a9fb50f94",
+      "createdAt": 1798136757432
+    },
+    {
+      "id": "py-decorator-name",
+      "language": "python",
+      "topic": "装饰器元信息",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "def logged(fn):\n    def wrapper(*args):\n        return fn(*args)\n    return wrapper\n\n@logged\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3), add.__name__)",
+      "question": "执行后 add.__name__ 的值是什么？",
+      "options": [
+        "add",
+        "wrapper",
+        "logged",
+        "fn"
+      ],
+      "answerIndex": 1,
+      "explanation": "装饰器 logged 返回内部函数 wrapper，@logged 把模块中的 add 这个名字重新绑定到 wrapper。由于没有使用 functools.wraps 复制原函数的元信息，add.__name__ 变成了 wrapper，而不是 add。调用 add(2, 3) 仍返回 5。",
+      "tags": [
+        "装饰器",
+        "闭包",
+        "__name__"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "192bd683cef85a6896dbcf2f3101efa7a6ef0ec2df487b170351a6d37bcd19d8",
+      "createdAt": 1798136757431
+    },
+    {
+      "id": "py-mro-super",
+      "language": "python",
+      "topic": "MRO 与 super",
+      "kind": "predict_output",
+      "difficulty": 3,
+      "code": "class A:\n    def f(self):\n        return \"A\"\n\nclass B(A):\n    def f(self):\n        return \"B\" + super().f()\n\nclass C(A):\n    def f(self):\n        return \"C\" + super().f()\n\nclass D(B, C):\n    def f(self):\n        return \"D\" + super().f()\n\nprint(D().f())",
+      "question": "关于「MRO 与 super」，以下代码的输出是什么？",
+      "options": [
+        "DBCA",
+        "DABC",
+        "DBAC",
+        "DB"
+      ],
+      "answerIndex": 0,
+      "explanation": "D 的 MRO 是 [D, B, C, A, object]。每个 super() 都按这个线性顺序查找下一个实现，因此调用链为 D→B→C→A，字符串依次拼接为 DBCA。若写成 D(A, B) 或改变继承顺序，结果会不同。",
+      "tags": [
+        "MRO",
+        "super",
+        "多继承"
+      ],
+      "expectedOutput": "DBCA",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "722042c2442b0ed2bc80d685cab44f21c32986445cb333c72c4a21deaa81049a",
+      "createdAt": 1798136757430
+    },
+    {
+      "id": "py-finally-return",
+      "language": "python",
+      "topic": "finally 与 return",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "def run():\n    try:\n        return \"try\"\n    finally:\n        print(\"finally\")\n\nprint(run())",
+      "question": "以下代码的输出顺序是什么？",
+      "options": [
+        "先输出 try，再输出 finally",
+        "只输出 try",
+        "抛出异常，finally 不会执行",
+        "先输出 finally，再输出 try"
+      ],
+      "answerIndex": 3,
+      "explanation": "try 中的 return 会先准备返回值，但在真正返回前仍要执行 finally。因此 finally 中的 print 先输出 finally，随后函数返回字符串 try，外层 print 再输出 try。",
+      "tags": [
+        "finally",
+        "异常",
+        "return"
+      ],
+      "expectedOutput": "finally\ntry",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "c27c3c3cc514468736ba78d9142bee29c00f29c560edda8143ddaa6a89aeae15",
+      "createdAt": 1798136757429
+    },
+    {
+      "id": "py-str-bytes",
+      "language": "python",
+      "topic": "str 与 bytes",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "word = \"run\"\ndata = word.encode(\"utf-8\")\nprint(data[0], data[1:3], word[1:3], type(data[0]).__name__)",
+      "question": "关于「str 与 bytes」，以下代码的输出是什么？",
+      "options": [
+        "114 b'un' un bytes",
+        "114 b'un' un int",
+        "b'r' b'un' un int",
+        "114 un un int"
+      ],
+      "answerIndex": 1,
+      "explanation": "字符串 run 经 UTF-8 编码得到 bytes 对象 b'run'。对 bytes 取单个索引得到整数 114，切片得到新的 bytes 对象 b'un'；对 str 切片得到字符串 un。data[0] 的类型是 int，而非只有一个字符的 bytes。",
+      "tags": [
+        "bytes",
+        "字符串",
+        "编码"
+      ],
+      "expectedOutput": "114 b'un' un int",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "250ef8134569cc518032b79efe4b5058186e06c6fdf94180b40960215d97a83c",
+      "createdAt": 1798136757428
+    },
+    {
+      "id": "py-truthiness-count",
+      "language": "python",
+      "topic": "真值判断",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "values = [0, \"\", [], {}, None, \"0\", [0]]\nprint(sum(bool(v) for v in values))",
+      "question": "关于「真值判断」，以下代码的输出是什么？",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "7"
+      ],
+      "answerIndex": 0,
+      "explanation": "bool 转换中，0、空字符串、空列表、空字典和 None 都是假值，共 5 个。非空字符串 \"0\" 和非空列表 [0] 都是真值，因此 True 的数量为 2，求和输出 2。",
+      "tags": [
+        "真值",
+        "bool",
+        "空值"
+      ],
+      "expectedOutput": "2",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "2c1551e5eaba4de2cb0290fc3220e1f7c945034b133e66136db8943d06419e00",
+      "createdAt": 1798136757427
+    },
+    {
+      "id": "py-star-unpack",
+      "language": "python",
+      "topic": "星号解包",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "a, *b, c = [1, 2, 3, 4]\nprint(a, b, c)\nprint(*[a, *b], sep=\"-\")",
+      "question": "关于「星号解包」，以下代码的两行输出依次是什么？",
+      "options": [
+        "1 [2, 3, 4] 和 1-2-3-4",
+        "1 [2, 3] 4 和 1-2-3-4",
+        "1 2 3 4 和 1-2-3",
+        "1 [2, 3] 4 和 1-2-3"
+      ],
+      "answerIndex": 3,
+      "explanation": "赋值时 a 取第一个元素 1，c 取最后一个 4，中间剩余元素组成列表 b=[2, 3]。第二次打印先用星号把 [1, 2, 3] 展开为三个位置参数，再以 - 作为分隔符，所以输出 1-2-3。",
+      "tags": [
+        "解包",
+        "*args",
+        "列表"
+      ],
+      "expectedOutput": "1 [2, 3] 4\n1-2-3",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "a6df66b5071b9669eddb4489682443d1758e7d682c6be40af77679cbea63e77f",
+      "createdAt": 1798136757426
+    },
+    {
+      "id": "py-list-alias",
+      "language": "python",
+      "topic": "列表别名",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "a = [[0] * 2] * 2\na[0][0] = 9\nprint(a)\nprint(a[0] is a[1])",
+      "question": "修改 a[0][0] 后，关于 a 的结构哪项描述正确？",
+      "options": [
+        "两个子列表互相独立，a 为 [[9, 0], [0, 0]]",
+        "外层列表会复制一份，a 仍为 [[0, 0], [0, 0]]",
+        "两个子列表引用同一个对象，a 为 [[9, 0], [9, 0]]",
+        "a[0] is a[1] 为 False，且 a 为 [[9, 0], [0, 0]]"
+      ],
+      "answerIndex": 2,
+      "explanation": "[0] * 2 创建一个列表，外层再乘 2 只重复引用，因此 a 的两个元素指向同一行。a[0][0] = 9 会同时改变两行，a[0] is a[1] 为 True。构造独立行可用 [[0] * 2 for _ in range(2)]。",
+      "tags": [
+        "别名",
+        "列表",
+        "浅拷贝"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "9b9cd7891f84a62dec293a55256f0900c1a027d3c30a1d9f44aee11395f73d87",
+      "createdAt": 1798136757425
+    },
+    {
+      "id": "py-dict-merge",
+      "language": "python",
+      "topic": "字典合并顺序",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "d1 = {\"a\": 1, \"b\": 2}\nd2 = {\"b\": 20, \"c\": 3}\nmerged = {**d1, **d2}\nprint(list(merged))\nprint(merged[\"b\"])",
+      "question": "关于「字典合并顺序」，以下代码的两行输出依次是什么？",
+      "options": [
+        "['a', 'b', 'c'] 和 2",
+        "['a', 'b', 'c'] 和 20",
+        "['a', 'c', 'b'] 和 20",
+        "['b', 'a', 'c'] 和 20"
+      ],
+      "answerIndex": 1,
+      "explanation": "字典保持插入顺序。使用 {**d1, **d2} 合并时，已有键 b 保留第一次出现的位置，但值被 d2 中的 20 覆盖；新键 c 追加到末尾，所以键顺序为 a、b、c，b 的值为 20。",
+      "tags": [
+        "字典",
+        "合并",
+        "顺序"
+      ],
+      "expectedOutput": "['a', 'b', 'c']\n20",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "7b4c4ee96625d53415744ef6202ef72158bc7d3a53b554823e4e89c2e0a2d000",
+      "createdAt": 1798136757424
+    },
+    {
+      "id": "py-remove-while-iterating",
+      "language": "python",
+      "topic": "遍历时删除元素",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "nums = [1, 2, 3, 4, 5]\nfor x in nums:\n    if x < 4:\n        nums.remove(x)\nprint(nums)",
+      "question": "代码想删除所有小于 4 的元素，但结果不符合预期。print 实际输出什么？",
+      "options": [
+        "[4, 5]",
+        "[2, 3, 4, 5]",
+        "[5]",
+        "[2, 4, 5]"
+      ],
+      "answerIndex": 3,
+      "explanation": "在 for 循环中删除元素会让列表后续元素前移，而迭代索引继续向前，从而跳过部分元素。删除 1 后，索引 1 直接指向 3，2 被跳过；再删除 3 后，剩下 [2, 4, 5]。应遍历副本或用推导式过滤。",
+      "tags": [
+        "列表",
+        "遍历",
+        "常见错误"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "2a1bbf57006d81e197d238ae6d012fba9c7be0e6b5b1a5b3e49794cc8d7b52f6",
+      "createdAt": 1798136757423
+    },
+    {
+      "id": "py-nested-loop-complexity",
+      "language": "python",
+      "topic": "时间复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "def common_count(a, b):\n    total = 0\n    for x in a:\n        for y in b:\n            if x == y:\n                total += 1\n    return total",
+      "question": "设 n 为 a 的长度、m 为 b 的长度，函数最坏时间复杂度是什么？",
+      "options": [
+        "O(n * m)",
+        "O(n + m)",
+        "O(n log n)",
+        "O(1)"
+      ],
+      "answerIndex": 0,
+      "explanation": "外层循环遍历 a 的 n 个元素，内层循环对每个 x 遍历 b 的 m 个元素，比较次数为 n×m。比较和计数都是常数时间操作，因此最坏时间复杂度为 O(n * m)，空间复杂度为 O(1)。",
+      "tags": [
+        "复杂度",
+        "嵌套循环"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "0a740a94c3c53ffaec4f946bc8b6580173fee006309b6e0bdaff07a0779a91e8",
+      "createdAt": 1798136757422
+    },
+    {
+      "id": "py-list-membership-complexity",
+      "language": "python",
+      "topic": "去重复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "def dedupe(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result",
+      "question": "设 n 为 items 的长度，函数最坏时间复杂度是什么？",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(1)"
+      ],
+      "answerIndex": 2,
+      "explanation": "对每个元素都要执行 item not in result，而列表成员判断会线性扫描 result。最坏情况下 result 逐渐变长，累计比较次数约为 1+2+…+n，因此时间复杂度是 O(n²)。改用 set 记录已见元素可降为平均 O(n)。",
+      "tags": [
+        "复杂度",
+        "去重",
+        "列表"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "b46eb42ad4b2a1bc20e8c0fe2d9c417d199ef5ff9a5c5e5cc2ed30552805bbf7",
+      "createdAt": 1798136757421
+    },
+    {
+      "id": "go-slice-append-alias",
+      "language": "go",
+      "topic": "切片扩容与别名",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := make([]int, 2, 4)\n    a[0], a[1] = 1, 2\n    b := append(a, 3)\n    c := append(a, 4)\n    b[0] = 100\n    fmt.Println(a, b, c)\n}",
+      "question": "关于「切片扩容与别名」，程序运行后的控制台输出是什么？",
+      "options": [
+        "[1 2] [100 2 3] [1 2 4]",
+        "[100 2] [100 2 3] [1 2 4]",
+        "[100 2 4] [100 2 4] [100 2 4]",
+        "[100 2] [100 2 4] [100 2 4]"
+      ],
+      "answerIndex": 3,
+      "explanation": "a 的长度为 2、容量为 4，append(a, 3) 与 append(a, 4) 都复用同一底层数组。第二次追加把索引 2 写成 4，所以 b 的第三个元素也变成 4；随后 b[0] = 100 又同时改写 a、b、c 共享的第 0 个元素。最终三个切片分别输出 [100 2]、[100 2 4]、[100 2 4]。",
+      "tags": [
+        "切片",
+        "append",
+        "底层数组"
+      ],
+      "expectedOutput": "[100 2] [100 2 4] [100 2 4]",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "a3ca166e0d9b26809fc7496a870c7e405207b6392a607f9a2978529e91c384ee",
+      "createdAt": 1798136757420
+    },
+    {
+      "id": "go-interface-nil",
+      "language": "go",
+      "topic": "接口与 nil",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "package main\n\nimport \"fmt\"\n\ntype MyErr struct{ msg string }\n\nfunc (e *MyErr) Error() string { return e.msg }\n\nfunc produce() error {\n    var p *MyErr\n    return p\n}\n\nfunc main() {\n    err := produce()\n    fmt.Println(err == nil)\n    if err != nil {\n        fmt.Println(\"non-nil\")\n    }\n}",
+      "question": "关于 produce() 的返回值与 err == nil 的判断，下列哪项正确？",
+      "options": [
+        "err == nil 为 true，不会输出 non-nil：内部指针值是 nil",
+        "程序编译失败：*MyErr 没有实现 error 接口",
+        "err == nil 为 false，之后会输出 non-nil：接口保存了 *MyErr 类型信息",
+        "程序 panic：produce 返回 nil 指针时自动调用 Error"
+      ],
+      "answerIndex": 2,
+      "explanation": "接口值由动态类型和动态值两部分组成。p 是值为 nil 的 *MyErr，返回成 error 后接口的动态类型是 *MyErr、动态值为 nil，因此接口整体不等于 nil。程序先输出 false，再进入 err != nil 分支输出 non-nil；此时不要调用 err.Error()，否则会解引用 nil 指针。",
+      "tags": [
+        "接口",
+        "nil",
+        "error"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "27956afc8db3332c7f7f95cf620515fe12c020a6e7f9a08bf7746f7a8c0fa46d",
+      "createdAt": 1798136757419
+    },
+    {
+      "id": "go-defer-order",
+      "language": "go",
+      "topic": "defer 执行顺序",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    defer fmt.Println()\n    for i := 1; i <= 3; i++ {\n        defer fmt.Print(i)\n    }\n    fmt.Print(\"start\")\n}",
+      "question": "关于「defer 执行顺序」，程序运行后的控制台输出是什么？",
+      "options": [
+        "start123",
+        "start321",
+        "321start",
+        "123start"
+      ],
+      "answerIndex": 1,
+      "explanation": "defer 的参数在注册时求值，但调用要等函数返回前才执行，多个 defer 按后进先出顺序运行。fmt.Println() 最先注册，因此最后执行并补上换行；三次 fmt.Print 依次执行输出 3、2、1。主函数先输出 start，所以最终一行是 start321。",
+      "tags": [
+        "defer",
+        "LIFO",
+        "执行顺序"
+      ],
+      "expectedOutput": "start321",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "389777d8a712e780d197fc6ab3bbd50f83a90551e98ff61548693b8bfa57f0c3",
+      "createdAt": 1798136757418
+    },
+    {
+      "id": "go-closure-counter",
+      "language": "go",
+      "topic": "闭包与状态",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "package main\n\nimport \"fmt\"\n\nfunc counter() func() int {\n    n := 0\n    return func() int {\n        n++\n        return n\n    }\n}\n\nfunc main() {\n    c1 := counter()\n    c2 := counter()\n    fmt.Println(c1(), c1(), c2())\n}",
+      "question": "关于「闭包与状态」，程序运行后的控制台输出是什么？",
+      "options": [
+        "1 2 1",
+        "1 2 3",
+        "1 1 1",
+        "3 3 3"
+      ],
+      "answerIndex": 0,
+      "explanation": "counter 每次调用都会创建新的局部变量 n，并返回捕获它的闭包。c1 与 c2 是两个独立闭包，各自拥有自己的 n：c1 连续调用使 n 从 0 增加到 1、2；c2 第一次调用仍从 0 增加到 1。因此三个结果依次为 1、2、1。",
+      "tags": [
+        "闭包",
+        "状态捕获",
+        "函数值"
+      ],
+      "expectedOutput": "1 2 1",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "3c381e71f949fd9d81d699da8e77950092706247e7b51efe08aadf0afa2721ba",
+      "createdAt": 1798136757417
+    },
+    {
+      "id": "go-struct-embedding",
+      "language": "go",
+      "topic": "结构体嵌入",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "package main\n\nimport \"fmt\"\n\ntype Base struct{ Name string }\n\nfunc (b Base) Hello() string { return \"base:\" + b.Name }\n\ntype Child struct {\n    Base\n    Age int\n}\n\nfunc (c Child) Hello() string { return \"child:\" + c.Name }\n\nfunc main() {\n    c := Child{Base: Base{Name: \"Ada\"}, Age: 3}\n    fmt.Println(c.Name, c.Base.Name, c.Hello(), c.Base.Hello())\n}",
+      "question": "关于「结构体嵌入」，程序运行后的控制台输出是什么？",
+      "options": [
+        "Ada Ada base:Ada child:Ada",
+        "Ada Ada child:Ada child:Ada",
+        "编译错误：Child 的同名方法遮蔽 Base 方法后无法再访问",
+        "Ada Ada child:Ada base:Ada"
+      ],
+      "answerIndex": 3,
+      "explanation": "Child 嵌入 Base 后，字段 Name 与方法 Hello 会被提升，所以 c.Name 等价于 c.Base.Name。Child 自己定义的 Hello 遮蔽了提升上来的 Base.Hello，因此 c.Hello() 输出 child:Ada；显式写 c.Base.Hello() 仍能访问被遮蔽的方法，输出 base:Ada。",
+      "tags": [
+        "结构体嵌入",
+        "方法提升",
+        "方法遮蔽"
+      ],
+      "expectedOutput": "Ada Ada child:Ada base:Ada",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "02425220c23b261e1ab81da3821e25357a16020d23293fefc6f873f583301276",
+      "createdAt": 1798136757416
+    },
+    {
+      "id": "go-string-byte-slice",
+      "language": "go",
+      "topic": "字符串与 rune",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "package main\n\nimport (\n    \"fmt\"\n    \"unicode/utf8\"\n)\n\nfunc first(s string) string {\n    return s[:1]\n}\n\nfunc main() {\n    s := \"你好\"\n    fmt.Println(first(s) == \"你\", utf8.RuneCountInString(s))\n}",
+      "question": "运行程序时，first(s) == \"你\" 为 false 且第二个值为 2，原因是什么？",
+      "options": [
+        "输出 true 2；s[:1] 取到了完整的「你」",
+        "输出 false 3；s[:1] 按 rune 计数截取",
+        "输出 false 2；s[:1] 按字节截取，只得到「你」的第一个字节，不是完整字符",
+        "输出 false 2；字符串切片会从右向左截取最后一个字节"
+      ],
+      "answerIndex": 2,
+      "explanation": "程序输出 false 2。Go 的 string 本质是只读字节序列，切片下标按字节计算；UTF-8 编码下「你」占 3 个字节，s[:1] 只取到第一个字节，得到的不是完整字符，因此与「你」比较为 false；utf8.RuneCountInString(s) 返回 2。要按字符截取，可先转成 []rune 或使用 utf8.DecodeRuneInString。",
+      "tags": [
+        "string",
+        "rune",
+        "UTF-8"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "15fb5d26ee3afb106c9f718309ebfb5a451e23339d764b9cec3664c869085d4a",
+      "createdAt": 1798136757415
+    },
+    {
+      "id": "go-error-wrap",
+      "language": "go",
+      "topic": "错误包装",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "package main\n\nimport (\n    \"errors\"\n    \"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc find(id int) error {\n    if id == 0 {\n        return nil\n    }\n    return fmt.Errorf(\"find %d: %w\", id, ErrNotFound)\n}\n\nfunc main() {\n    err := find(7)\n    fmt.Println(err)\n    fmt.Println(errors.Is(err, ErrNotFound))\n}",
+      "question": "关于 find(7) 返回的错误及 errors.Is 的判断，下列哪项正确？",
+      "options": [
+        "输出 find 7: not found 和 false：errors.Is 只比较最外层错误的文本",
+        "输出 find 7: not found 和 true：%w 包装保留了错误链",
+        "程序编译失败：fmt.Errorf 的 %w 只能接收指针类型的错误",
+        "输出 <nil> 和 true：id 非零时仍然返回 nil"
+      ],
+      "answerIndex": 1,
+      "explanation": "fmt.Errorf 中的 %w 把 ErrNotFound 包装进新错误，同时保留错误链；fmt.Println(err) 输出 find 7: not found。errors.Is(err, ErrNotFound) 会沿错误链比较目标错误，因此得到 true。若改用 %v 包装，错误链会丢失，errors.Is 才会返回 false。",
+      "tags": [
+        "errors.Is",
+        "%w",
+        "错误包装"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "6195fd4d3d04acf3e67585bb9dad1154eaab9ff4b918a02606fcd437ed8c397a",
+      "createdAt": 1798136757414
+    },
+    {
+      "id": "go-channel-order",
+      "language": "go",
+      "topic": "通道顺序",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    ch := make(chan int)\n    done := make(chan bool)\n    go func() {\n        for i := 1; i <= 3; i++ {\n            ch <- i\n        }\n        close(ch)\n        done <- true\n    }()\n    for v := range ch {\n        fmt.Print(v)\n    }\n    <-done\n    fmt.Println()\n}",
+      "question": "关于「通道顺序」，程序运行后的控制台输出是什么？",
+      "options": [
+        "123",
+        "321",
+        "132",
+        "1 2 3"
+      ],
+      "answerIndex": 0,
+      "explanation": "通道是先进先出的队列；单个生产者 goroutine 按 1、2、3 的顺序发送，不会打乱顺序。主 goroutine 用 range 依次接收并打印每个值；发送完成后 close(ch) 让 range 正常结束，再读取 done 等待生产者退出。因此输出为 123。",
+      "tags": [
+        "channel",
+        "FIFO",
+        "goroutine"
+      ],
+      "expectedOutput": "123",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "2b3e29a6ac7bb6f4d16e22150c4030b489db419acdbf908ce0e32f33974aca16",
+      "createdAt": 1798136757413
+    },
+    {
+      "id": "go-variadic-sum",
+      "language": "go",
+      "topic": "可变参数",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum(nums ...int) int {\n    total := 0\n    for _, n := range nums {\n        total += n\n    }\n    return total\n}\n\nfunc main() {\n    xs := []int{1, 2, 3}\n    fmt.Println(sum(xs...), sum(), sum(1, 2), sum(xs...))\n}",
+      "question": "关于「可变参数」，程序运行后的控制台输出是什么？",
+      "options": [
+        "6 0 3 3",
+        "0 0 3 6",
+        "编译错误：sum 不能无参数调用",
+        "6 0 3 6"
+      ],
+      "answerIndex": 3,
+      "explanation": "nums ...int 是可变参数，调用时既可以逐个传参，也可以用 xs... 展开切片。sum(xs...) 求和得 6；sum() 没有实参，nums 是 nil 切片，循环不执行，返回 0；sum(1, 2) 得 3。最后一个 sum(xs...) 仍为 6，四个结果依次输出 6 0 3 6。",
+      "tags": [
+        "可变参数",
+        "切片展开",
+        "零值"
+      ],
+      "expectedOutput": "6 0 3 6",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "bad48fde37c704338af254c2b17bd4b10d6b0cb8270106920f4576d6975290e3",
+      "createdAt": 1798136757412
+    },
+    {
+      "id": "go-append-amortized",
+      "language": "go",
+      "topic": "切片的均摊扩容",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "package main\n\nfunc build(n int) []int {\n    var out []int\n    for i := 0; i < n; i++ {\n        out = append(out, i)\n    }\n    return out\n}\n\nfunc main() {\n    _ = build(1000)\n}",
+      "question": "当 n 很大时，build(n) 的总时间复杂度（包含 append 扩容时的拷贝）是多少？",
+      "options": [
+        "O(n^2)：每次 append 都要拷贝已有元素",
+        "O(log n)：循环被扩容次数决定",
+        "O(n)：容量按几何级数增长，n 次 append 的拷贝总量为 O(n)",
+        "O(1)：只执行一次 append"
+      ],
+      "answerIndex": 2,
+      "explanation": "切片容量不足时，append 会分配更大的底层数组并复制旧元素；容量按几何级数增长，因此每个元素在多次扩容中被复制的总次数有常数上界，n 次追加的总拷贝代价为 O(n)。加上主循环，总时间复杂度仍为 O(n)，均摊每次 append 为 O(1)，额外空间为 O(n)。",
+      "tags": [
+        "append",
+        "扩容",
+        "均摊复杂度"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "eb215d7271784986c5c2cbd4bef6d91fe4af874466670c04e0b903735cf0dee8",
+      "createdAt": 1798136757411
+    },
+    {
+      "id": "sql-inner-join",
+      "language": "sql",
+      "topic": "INNER JOIN",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "-- schema: students(id, name, class_id), classes(id, name)\nWITH students(id, name, class_id) AS (\n  VALUES (1, 'Ada', 10), (2, 'Ben', NULL), (3, 'Cy', 20)\n),\nclasses(id, name) AS (\n  VALUES (10, 'Math'), (20, 'Art')\n)\nSELECT COUNT(*)\nFROM students s\nJOIN classes c ON s.class_id = c.id;",
+      "question": "查询返回的计数是多少？",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answerIndex": 1,
+      "explanation": "students 中 Ada 和 Cy 的 class_id 分别能匹配 classes 的 10 和 20；Ben 的 class_id 为 NULL，无法通过等值条件匹配，被内连接排除。因此计数为 2。若使用 LEFT JOIN，Ben 也会保留。",
+      "tags": [
+        "JOIN",
+        "INNER JOIN",
+        "多表"
+      ],
+      "expectedOutput": "2",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "03932b11d04a0332c8fb26fa38043045073903948ef6cd95be04c652dabb7509",
+      "createdAt": 1798136757410
+    },
+    {
+      "id": "sql-left-join-count",
+      "language": "sql",
+      "topic": "LEFT JOIN 与 COUNT",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "-- schema: users(id, name), orders(id, user_id, amount)\nWITH users(id, name) AS (\n  VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')\n),\norders(id, user_id, amount) AS (\n  VALUES (10, 1, 50), (11, 1, 20), (12, 3, 30)\n)\nSELECT u.id, COUNT(o.id) AS order_count\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.id\nORDER BY u.id;",
+      "question": "查询按 id 排序。对没有订单的用户，order_count 值是多少，为什么？",
+      "options": [
+        "1，因为 LEFT JOIN 为缺少的行补了一条 NULL 记录",
+        "NULL，因为右表没有匹配记录",
+        "0，因为 COUNT(*) 会忽略所有 NULL 行",
+        "0，因为 COUNT(o.id) 只统计非 NULL 的右表值"
+      ],
+      "answerIndex": 3,
+      "explanation": "LEFT JOIN 会为 Ben 保留一行，并把右表的 o.id 等列补成 NULL。COUNT(o.id) 只统计非 NULL 参数，所以 Ben 的结果是 0；若使用 COUNT(*)，则会把这行也计入，得到 1。Cy 有一个订单，结果为 1。",
+      "tags": [
+        "LEFT JOIN",
+        "COUNT",
+        "NULL"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "269b208ca0a3f9cf0e6f1f1dfdc8020cb2e8038b736321aa212220809768ac7e",
+      "createdAt": 1798136757409
+    },
+    {
+      "id": "sql-group-by-having",
+      "language": "sql",
+      "topic": "GROUP BY 与 HAVING",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "-- schema: sales(dept, amount)\nWITH sales(dept, amount) AS (\n  VALUES ('eng', 100), ('eng', 80), ('art', 70), ('ops', 50)\n)\nSELECT dept, SUM(amount) AS total\nFROM sales\nGROUP BY dept\nHAVING SUM(amount) > 60\nORDER BY dept;",
+      "question": "查询结果按 dept 升序。以下哪项依次列出了返回行的 dept 和 total？",
+      "options": [
+        "art 70；eng 180",
+        "art 70；eng 180；ops 50",
+        "eng 180；art 70",
+        "eng 180；art 70；ops 50"
+      ],
+      "answerIndex": 0,
+      "explanation": "GROUP BY 先按 dept 分组，SUM 计算各组总额；HAVING 过滤分组，只保留总额大于 60 的组。ops 的总额为 50，被排除；art 70 和 eng 180 保留。ORDER BY dept 让 art 排在 eng 前面。",
+      "tags": [
+        "GROUP BY",
+        "HAVING",
+        "聚合"
+      ],
+      "expectedOutput": "art|70\neng|180",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "869383ae349fac6d9ae87aaecb7fd50c3932cd14f3644a61405c38cf46f66075",
+      "createdAt": 1798136757408
+    },
+    {
+      "id": "sql-count-distinct",
+      "language": "sql",
+      "topic": "COUNT DISTINCT",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "-- schema: visits(user_id, page)\nWITH visits(user_id, page) AS (\n  VALUES (1, 'home'), (1, 'about'), (2, 'home'),\n         (2, 'home'), (3, 'about')\n)\nSELECT COUNT(DISTINCT user_id) AS users,\n       COUNT(*) AS visits\nFROM visits;",
+      "question": "查询返回 users 和 visits 两个计数。按 users|visits 格式，结果是什么？",
+      "options": [
+        "3|3",
+        "2|5",
+        "3|5",
+        "5|3"
+      ],
+      "answerIndex": 2,
+      "explanation": "COUNT(*) 统计表中所有行，共 5 次访问；COUNT(DISTINCT user_id) 先对 user_id 去重，只保留 1、2、3 三个不同用户，所以 users 为 3。注意 DISTINCT 不会去掉 visits 中的重复行。",
+      "tags": [
+        "COUNT",
+        "DISTINCT",
+        "聚合"
+      ],
+      "expectedOutput": "3|5",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "cdd61a07a951d2128f81037facbdd1bff3730be6b2d063122832365e9ffac9d6",
+      "createdAt": 1798136757407
+    },
+    {
+      "id": "sql-rank-window",
+      "language": "sql",
+      "topic": "窗口函数 RANK",
+      "kind": "predict_output",
+      "difficulty": 3,
+      "code": "-- schema: scores(player, score)\nWITH scores(player, score) AS (\n  VALUES ('Ada', 90), ('Ben', 90), ('Cy', 80), ('Di', 70)\n)\nSELECT player,\n       RANK() OVER (ORDER BY score DESC) AS rnk\nFROM scores\nORDER BY rnk, player;",
+      "question": "结果按 rnk、player 升序，每行格式为 player|rnk。输出是什么？",
+      "options": [
+        "Ada|1，Ben|2，Cy|3，Di|4",
+        "Ada|1，Ben|1，Cy|3，Di|4",
+        "Ada|1，Ben|1，Cy|2，Di|3",
+        "Ada|1，Ben|1，Cy|3，Di|3"
+      ],
+      "answerIndex": 1,
+      "explanation": "RANK 按 score 降序排名，Ada 和 Ben 都是 90 分，并列第 1。RANK 在并列后跳号，所以下一个分数 80 的 Cy 是第 3，而不是第 2；Di 为第 4。若使用 DENSE_RANK，Cy 才是第 2。",
+      "tags": [
+        "窗口函数",
+        "RANK",
+        "排名"
+      ],
+      "expectedOutput": "Ada|1\nBen|1\nCy|3\nDi|4",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "8ff5ba3b096e336bd62f3ef8e1a6a8d019c7c2d2af0aa38ece242e3ae7430957",
+      "createdAt": 1798136757406
+    },
+    {
+      "id": "sql-recursive-cte",
+      "language": "sql",
+      "topic": "递归 CTE",
+      "kind": "predict_output",
+      "difficulty": 3,
+      "code": "-- schema: generated sequence n\nWITH RECURSIVE nums(n) AS (\n  VALUES (1)\n  UNION ALL\n  SELECT n + 1\n  FROM nums\n  WHERE n < 4\n)\nSELECT SUM(n) AS total FROM nums;",
+      "question": "查询返回的 total 是多少？",
+      "options": [
+        "6",
+        "15",
+        "4",
+        "10"
+      ],
+      "answerIndex": 3,
+      "explanation": "递归 CTE 的初始部分是 1。每次迭代把当前的 n 加 1，并在 n 小于 4 时继续，因此依次产生 1、2、3、4；n 等于 4 时 WHERE 条件不再满足，递归停止。SUM 把这四个数相加得到 10。",
+      "tags": [
+        "CTE",
+        "递归",
+        "WITH"
+      ],
+      "expectedOutput": "10",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "c232dff4d8852f5a0222b336673d49e9e5e35d3e2149e7576b6615c3e3b0f21e",
+      "createdAt": 1798136757405
+    },
+    {
+      "id": "sql-scalar-subquery",
+      "language": "sql",
+      "topic": "标量子查询",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "-- schema: employees(name, salary)\nWITH employees(name, salary) AS (\n  VALUES ('Ada', 120), ('Ben', 90), ('Cy', 150), ('Di', 60)\n)\nSELECT name\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY name;",
+      "question": "查询按 name 升序，每行输出一个名字。结果是什么？",
+      "options": [
+        "Ada 和 Cy",
+        "Ada、Ben 和 Cy",
+        "Cy 和 Ada",
+        "Ada 和 Ben"
+      ],
+      "answerIndex": 0,
+      "explanation": "标量子查询先计算全表平均工资：(120+90+150+60)/4=105。外层查询保留 salary 大于 105 的行，即 Ada（120）和 Cy（150）。ORDER BY name 按字母序排列，因此先输出 Ada，再输出 Cy。",
+      "tags": [
+        "子查询",
+        "AVG",
+        "过滤"
+      ],
+      "expectedOutput": "Ada\nCy",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "545cfedfbc5015965af4b4ab62c789f475359ba378f68dc2f4486d6e25ed97de",
+      "createdAt": 1798136757404
+    },
+    {
+      "id": "sql-union-dedup",
+      "language": "sql",
+      "topic": "UNION 去重",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "-- schema: a(tag), b(tag)\nWITH a(tag) AS (VALUES ('x'), ('y'), ('x')),\n     b(tag) AS (VALUES ('y'), ('z'))\nSELECT tag\nFROM a\nUNION\nSELECT tag\nFROM b\nORDER BY tag;",
+      "question": "查询按 tag 升序，每行输出一个值。结果是什么？",
+      "options": [
+        "x、x、y、y、z",
+        "x、z",
+        "x、y、z",
+        "y、z"
+      ],
+      "answerIndex": 2,
+      "explanation": "UNION 会合并两个查询的结果并去除重复行。a 中的 x、y 与 b 中的 y、z 合并后，y 只保留一次，得到 x、y、z。若使用 UNION ALL，则保留重复，结果为 x、x、y、y、z。ORDER BY 保证输出顺序。",
+      "tags": [
+        "UNION",
+        "去重",
+        "集合"
+      ],
+      "expectedOutput": "x\ny\nz",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "ff2515f57540b4fe8337615acbfd7296b69f4d0e8f1d76ec89605c20e9b4f338",
+      "createdAt": 1798136757403
+    },
+    {
+      "id": "sql-null-not-equal",
+      "language": "sql",
+      "topic": "NULL 比较",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "-- schema: tasks(id, status)\nWITH tasks(id, status) AS (\n  VALUES (1, 'open'), (2, NULL), (3, 'done')\n)\nSELECT COUNT(*) AS remaining\nFROM tasks\nWHERE status <> 'done';",
+      "question": "查询想保留所有状态不是 done 的任务。实际返回的 remaining 是多少？",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "3"
+      ],
+      "answerIndex": 1,
+      "explanation": "在 SQL 中，NULL 与任何值用 <> 比较的结果都是 UNKNOWN，而不是 TRUE，因此 WHERE 会把 status 为 NULL 的第 2 行过滤掉。只有 open 行满足条件，计数为 1。若要包含 NULL，应写成 status IS NULL OR status <> 'done'。",
+      "tags": [
+        "NULL",
+        "WHERE",
+        "三值逻辑"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "8f9784ddbc37b6a6bdda070875bbc3400908416ed5f98432f1ce2313c6324dfd",
+      "createdAt": 1798136757402
+    },
+    {
+      "id": "sql-aggregate-order",
+      "language": "sql",
+      "topic": "聚合排序",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "-- schema: orders(region, amount)\nWITH orders(region, amount) AS (\n  VALUES ('north', 30), ('north', 40), ('south', 60), ('west', 20)\n)\nSELECT region\nFROM orders\nGROUP BY region\nORDER BY SUM(amount) DESC\nLIMIT 1;",
+      "question": "查询只返回一行。结果是什么？",
+      "options": [
+        "south",
+        "west",
+        "north 和 south",
+        "north"
+      ],
+      "answerIndex": 3,
+      "explanation": "GROUP BY region 将订单按地区分组，ORDER BY SUM(amount) DESC 按各组总额从高到低排序：north 为 70，south 为 60，west 为 20。LIMIT 1 只保留第一组，所以返回 north。排序依据是聚合结果，而不是单行金额。",
+      "tags": [
+        "ORDER BY",
+        "GROUP BY",
+        "LIMIT"
+      ],
+      "expectedOutput": "north",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "40e9315747735bc58909c948c0755f8ae7651e26434a73c321c444562721e944",
+      "createdAt": 1798136757401
+    },
+    {
+      "id": "rs-use-after-move",
+      "language": "rust",
+      "topic": "所有权与移动",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "fn main() {\n    let s = String::from(\"hello\");\n    let t = s;\n    println!(\"{} {}\", s, t);\n}",
+      "question": "这段代码会发生什么？",
+      "options": [
+        "输出 hello hello：String 实现了 Copy",
+        "编译错误：s 的所有权已经移动给 t，之后不能再使用 s",
+        "输出 hello 后 s 变成空字符串",
+        "运行时 panic：堆上的字符串无法复制"
+      ],
+      "answerIndex": 1,
+      "explanation": "String 管理堆上的缓冲区，不实现 Copy。执行 let t = s 时，所有权从 s 移动给 t，s 随即失效；后面的 println! 仍尝试读取 s，借用检查器会报 use of moved value。若需要两个独立的所有者，应写 let t = s.clone()。",
+      "tags": [
+        "所有权",
+        "移动",
+        "借用检查"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "9386709f9b1e1ca69370a133e8ca826bf4d63c394124af9c6fba7704e8111760",
+      "createdAt": 1798136757400
+    },
+    {
+      "id": "rs-borrow-conflict",
+      "language": "rust",
+      "topic": "借用冲突",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let first = &v[0];\n    v.push(4);\n    println!(\"{}\", first);\n}",
+      "question": "这段代码无法编译，根本原因是什么？",
+      "options": [
+        "Vec 不支持 push 操作，只能重新分配",
+        "first 的生命周期比 v 长，导致悬垂引用",
+        "v 的不可变借用 first 仍在使用，同时尝试对 v 进行可变借用（push）",
+        "整数不能通过引用打印，必须先解引用"
+      ],
+      "answerIndex": 2,
+      "explanation": "借用检查器要求同一时刻不能同时存在冲突的可变借用与不可变借用。first = &v[0] 产生的不可变借用持续到 println!，而 v.push(4) 需要 &mut v，二者重叠，所以编译失败。可以先打印 first 再 push，或改用索引读取，避免借用跨越修改。",
+      "tags": [
+        "借用",
+        "可变借用",
+        "Vec"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "861c4f8b06db6f5f396608d72e5b80159bae0b6be5bc1f1d7d394028bb7131c5",
+      "createdAt": 1798136757399
+    },
+    {
+      "id": "rs-string-str",
+      "language": "rust",
+      "topic": "String 与 &str",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "fn main() {\n    let owned = String::from(\"rust语言\");\n    let borrowed: &str = &owned;\n    println!(\"{} {}\", borrowed.chars().count(), owned.len());\n}",
+      "question": "关于「String 与 &str」，程序运行后的控制台输出是什么？",
+      "options": [
+        "6 10",
+        "6 6",
+        "10 10",
+        "4 10"
+      ],
+      "answerIndex": 0,
+      "explanation": "borrowed 是 &str，借用了 owned 的字符串数据。chars() 按 Unicode 标量值计数，\"rust语言\" 共 6 个；String::len 返回 UTF-8 字节数，\"rust\" 的 4 个字节加两个汉字各 3 个字节，共 10。输出为 6 10。",
+      "tags": [
+        "String",
+        "&str",
+        "UTF-8"
+      ],
+      "expectedOutput": "6 10",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "414b63ffc5713eaac8b0af11cc0852e194b50a23f4ac81bfd9d5314da2649219",
+      "createdAt": 1798136757398
+    },
+    {
+      "id": "rs-iterator-complexity",
+      "language": "rust",
+      "topic": "迭代器与复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "fn main() {\n    let n = 10_000usize;\n    let mut total = 0usize;\n    for i in 0..n {\n        if i % 3 == 0 {\n            total += (0..i).filter(|&j| j % 2 == 0).count();\n        }\n    }\n    println!(\"{}\", total);\n}",
+      "question": "当 n 很大时，这段代码的时间复杂度是多少？",
+      "options": [
+        "O(n)：filter 是惰性的，复杂度只看外层循环",
+        "O(n log n)",
+        "O(1)：count 在编译期算出",
+        "O(n^2)：外层约 n/3 次进入 if，内层每次最多扫描 i 个元素，总量为 Θ(n^2)"
+      ],
+      "answerIndex": 3,
+      "explanation": "外层循环执行 n 次，约每三个 i 进入一次 if；每次内层 (0..i).filter(...).count() 都要扫描 i 个元素。对所有为 3 的倍数的 i 求和得到 Θ(n^2)，filter 的惰性只是避免创建中间集合，并不会跳过元素，因此总时间复杂度为 O(n^2)。",
+      "tags": [
+        "迭代器",
+        "惰性求值",
+        "复杂度"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "6f635daa7a11efef8a02b092328140807139c8113c955483465cb74ed16151ef",
+      "createdAt": 1798136757397
+    },
+    {
+      "id": "rs-option-question-mark",
+      "language": "rust",
+      "topic": "Option 与 ?",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "fn double(s: &str) -> Option<i32> {\n    let n: i32 = s.parse().ok()?;\n    n.checked_mul(2)\n}\n\nfn main() {\n    println!(\"{:?} {:?} {:?}\", double(\"21\"), double(\"x\"), double(\"2147483647\"));\n}",
+      "question": "关于「Option 与 ?」，程序运行后的控制台输出是什么？",
+      "options": [
+        "Some(42) None Some(4294967294)",
+        "Some(42) None None",
+        "Some(42) Some(0) None",
+        "编译错误：? 不能用于 Option"
+      ],
+      "answerIndex": 1,
+      "explanation": "s.parse() 的结果被 .ok() 转成 Option，? 在解析失败时提前返回 None；n.checked_mul(2) 在结果超出 i32 范围时返回 None。\"21\" 得到 Some(42)，\"x\" 提前返回 None，2147483647 乘以 2 溢出也返回 None；Debug 输出依次为 Some(42)、None、None。",
+      "tags": [
+        "Option",
+        "?",
+        "checked_mul"
+      ],
+      "expectedOutput": "Some(42) None None",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "de604683114c73cee581d113845dc791496b61bf8e6305bf3e69bcafc67005c4",
+      "createdAt": 1798136757396
+    },
+    {
+      "id": "rs-pattern-matching",
+      "language": "rust",
+      "topic": "模式匹配",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "fn main() {\n    let points = [(0, 0), (0, 3), (-4, 0), (4, 4), (2, 5)];\n    let labels: Vec<&str> = points\n        .iter()\n        .map(|&(x, y)| match (x, y) {\n            (0, 0) => \"origin\",\n            (0, _) => \"y-axis\",\n            (_, 0) => \"x-axis\",\n            (a, b) if a == b => \"diagonal\",\n            _ => \"other\",\n        })\n        .collect();\n    println!(\"{}\", labels.join(\" \"));\n}",
+      "question": "关于「模式匹配」，程序运行后的控制台输出是什么？",
+      "options": [
+        "origin y-axis diagonal x-axis other",
+        "origin y-axis x-axis other diagonal",
+        "origin y-axis x-axis diagonal other",
+        "origin y-axis x-axis other other"
+      ],
+      "answerIndex": 2,
+      "explanation": "match 按顺序匹配：(0, 0) 命中第一臂得到 origin；x 为 0 的 (0, 3) 得到 y-axis；y 为 0 的 (-4, 0) 得到 x-axis；(4, 4) 通过前三个模式后由守卫 a == b 得到 diagonal；其余为 other。最后用空格连接，输出 origin y-axis x-axis diagonal other。",
+      "tags": [
+        "match",
+        "模式守卫",
+        "元组"
+      ],
+      "expectedOutput": "origin y-axis x-axis diagonal other",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "467cad492c7d99722cbf55e971cd548ea57c2834cfa16c78374624c984f557f8",
+      "createdAt": 1798136757395
+    },
+    {
+      "id": "rs-lifetime-dangling",
+      "language": "rust",
+      "topic": "生命周期",
+      "kind": "behavior",
+      "difficulty": 3,
+      "code": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() {\n        x\n    } else {\n        y\n    }\n}\n\nfn main() {\n    let s1 = String::from(\"abc\");\n    let result;\n    {\n        let s2 = String::from(\"hello\");\n        result = longest(&s1, &s2);\n    }\n    println!(\"{}\", result);\n}",
+      "question": "这段代码无法编译，主要原因是什么？",
+      "options": [
+        "result 可能借用局部变量 s2，但 s2 在内部代码块结束时被释放，result 不能比它活得更久",
+        "longest 要求两个参数生命周期完全相同，而 s1 与 s2 不同，因此调用失败",
+        "String 不能通过 &str 借用，必须先调用 as_str()",
+        "返回 &str 的函数不能接收两个引用参数"
+      ],
+      "answerIndex": 0,
+      "explanation": "longest 的签名要求返回引用与两个输入引用共享生命周期 'a。调用时编译器取 s1 与 s2 中较短的借用范围，即内部代码块；result 在块结束后仍被 println! 使用，相当于让引用比 s2 活得更久，因此借用检查器报错。把最后的使用移入块内，或延长 s2 的生命周期即可。",
+      "tags": [
+        "生命周期",
+        "借用检查",
+        "悬垂引用"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "717e4a907be15fd9a929aa8a38d2fc2ca092e8e2f7aa3015ffe8231a8b0cb29e",
+      "createdAt": 1798136757394
+    },
+    {
+      "id": "rs-trait-default-greet",
+      "language": "rust",
+      "topic": "特征与默认方法",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "trait Greet {\n    fn name(&self) -> &str;\n    fn greet(&self) -> String {\n        format!(\"hi {}\", self.name())\n    }\n}\n\nstruct User;\nstruct Robot;\n\nimpl Greet for User {\n    fn name(&self) -> &str { \"user\" }\n}\n\nimpl Greet for Robot {\n    fn name(&self) -> &str { \"robot\" }\n    fn greet(&self) -> String { format!(\"beep {}\", self.name()) }\n}\n\nfn main() {\n    let u = User;\n    let r = Robot;\n    println!(\"{} | {}\", u.greet(), r.greet());\n}",
+      "question": "关于「特征与默认方法」，程序运行后的控制台输出是什么？",
+      "options": [
+        "hi robot | beep user",
+        "hi user | beep robot",
+        "beep user | beep robot",
+        "hi user | hi robot"
+      ],
+      "answerIndex": 1,
+      "explanation": "Greet 为 greet 提供默认实现，User 只实现 name，所以 u.greet() 使用默认方法，拼接出 hi user。Robot 同时重写了 greet，方法调用走 Robot 的实现，输出 beep robot。两个调用用分隔符连接，结果为 hi user | beep robot。",
+      "tags": [
+        "trait",
+        "默认方法",
+        "方法重写"
+      ],
+      "expectedOutput": "hi user | beep robot",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "488fddaca85e92bf92acc8e912f57e447436840c23f1d1322b676f10a27e0c5e",
+      "createdAt": 1798136757393
+    },
+    {
+      "id": "rs-shared-ref-mutation",
+      "language": "rust",
+      "topic": "可变性与共享引用",
+      "kind": "bug",
+      "difficulty": 2,
+      "code": "struct Counter {\n    count: u32,\n}\n\nfn bump(counter: &Counter) {\n    counter.count += 1;\n}\n\nfn main() {\n    let mut counter = Counter { count: 0 };\n    bump(&counter);\n    println!(\"{}\", counter.count);\n}",
+      "question": "这段代码编译失败的原因是什么？",
+      "options": [
+        "Counter 没有实现 Copy，所以不能传给 bump",
+        "main 中的 counter 没有声明为 mut",
+        "u32 类型不支持 += 运算",
+        "bump 接收的是 &Counter（共享引用），不能通过它修改字段 count"
+      ],
+      "answerIndex": 3,
+      "explanation": "bump 的参数类型是共享引用 &Counter，借用规则只允许通过 &T 读取，不能修改字段；counter.count += 1 需要可变访问，因此编译失败。修复方式是把参数改为 &mut Counter，并在调用处写 bump(&mut counter)；仅把 main 中的变量声明为 mut 并不够。",
+      "tags": [
+        "可变性",
+        "共享引用",
+        "借用检查"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "dd6c357b9960127d081bb1a9efce6169c2843c765a743b8610aa394612982e96",
+      "createdAt": 1798136757392
+    },
+    {
+      "id": "rs-clone-deep-copy",
+      "language": "rust",
+      "topic": "克隆与深拷贝",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "fn main() {\n    let original = vec![String::from(\"hi\")];\n    let snapshot = original.clone();\n    let mut edited = snapshot.clone();\n    edited[0].push('!');\n    println!(\"{} {} {}\", original[0], snapshot[0], edited[0]);\n}",
+      "question": "关于「克隆与深拷贝」，程序运行后的控制台输出是什么？",
+      "options": [
+        "hi! hi hi!",
+        "hi hi! hi!",
+        "hi hi hi!",
+        "hi! hi! hi!"
+      ],
+      "answerIndex": 2,
+      "explanation": "Vec::clone 会连同其中的 String 一起深拷贝，得到独立的堆分配；edited 再次 clone snapshot 后单独 push，不影响 original 与 snapshot。三个字符串分别是 hi、hi、hi!，因此输出 hi hi hi!。",
+      "tags": [
+        "clone",
+        "深拷贝",
+        "Vec"
+      ],
+      "expectedOutput": "hi hi hi!",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "66fd3c90cd18372c6db8d7ac2cd911aa9ce70b7570c4cdca166942269b84a375",
+      "createdAt": 1798136757391
+    },
+    {
+      "id": "java-string-interning",
+      "language": "java",
+      "topic": "字符串相等",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = new String(\"java\");\n        String c = \"ja\" + \"va\";\n        System.out.println((a == b) + \" \" + (a == c) + \" \" + a.equals(b));\n    }\n}",
+      "question": "比较字符串 a、b、c 的引用与内容后，控制台会输出什么？",
+      "options": [
+        "false false true",
+        "false true true",
+        "true true true",
+        "true false false"
+      ],
+      "answerIndex": 1,
+      "explanation": "String 字面量会进入字符串常量池，a 与 c 指向同一个已驻留对象，所以 a == c 为 true。b 通过 new 在堆上创建新对象，与 a 引用不同，因此 a == b 为 false。equals 比较内容，结果仍为 true。",
+      "tags": [
+        "String",
+        "intern",
+        "相等"
+      ],
+      "expectedOutput": "false true true",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "3b94f647373b820e85e2c437af034905ee4b39c47c191e71e5438fe25def1873",
+      "createdAt": 1798136757390
+    },
+    {
+      "id": "java-integer-cache",
+      "language": "java",
+      "topic": "自动装箱与缓存",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 127, b = 127;\n        Integer c = 128, d = 128;\n        System.out.println((a == b) + \" \" + (c == d) + \" \" + c.equals(d));\n    }\n}",
+      "question": "自动装箱产生的 a、b、c、d 做比较后，控制台会输出什么？",
+      "options": [
+        "true true true",
+        "false false true",
+        "true false true",
+        "false true false"
+      ],
+      "answerIndex": 2,
+      "explanation": "Integer 的自动装箱会调用 valueOf，-128 到 127 之间的值使用共享缓存。127 两次装箱得到同一对象，故 a == b 为 true；128 超出缓存范围，c 与 d 是两个不同对象，== 为 false，而 equals 比较数值仍为 true。",
+      "tags": [
+        "Integer",
+        "缓存",
+        "装箱"
+      ],
+      "expectedOutput": "true false true",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "0da204d19ee6adc9470cf98cbc0c9ccdd65870f6570062f7d19ac1f84030a389",
+      "createdAt": 1798136757389
+    },
+    {
+      "id": "java-int-overflow",
+      "language": "java",
+      "topic": "int 整数溢出",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "public class Main {\n    public static void main(String[] args) {\n        int max = Integer.MAX_VALUE;\n        int next = max + 1;\n        int x = 2_000_000_000;\n        int y = x + x;\n        System.out.println(next + \" \" + y);\n    }\n}",
+      "question": "两次 int 加法发生回绕后，控制台会输出什么？",
+      "options": [
+        "-2147483647 -294967296",
+        "-2147483648 294967296",
+        "-2147483648 -294967296",
+        "编译错误：2_000_000_000 超出 int 范围"
+      ],
+      "answerIndex": 2,
+      "explanation": "Java 的 int 运算按 32 位补码回绕。Integer.MAX_VALUE 加 1 得到最小负数 -2147483648；两个 2_000_000_000 相加后同样按模 2^32 回绕，得到 -294967296。代码不会抛出异常，也不会自动提升为 long。",
+      "tags": [
+        "int",
+        "溢出",
+        "补码"
+      ],
+      "expectedOutput": "-2147483648 -294967296",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "1367f8f4bd9dd31148c8482277bf27e5e2318edc4d7c8a6977fd2b43848eb2b3",
+      "createdAt": 1798136757388
+    },
+    {
+      "id": "java-dynamic-dispatch",
+      "language": "java",
+      "topic": "继承与重写",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "class A {\n    String f() { return \"A\"; }\n    String g() { return \"g:\" + f(); }\n}\nclass B extends A {\n    @Override\n    String f() { return \"B\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A a = new B();\n        System.out.println(a.f() + \" \" + a.g());\n    }\n}",
+      "question": "通过静态类型 A 调用 f() 和 g() 时，控制台会输出什么？",
+      "options": [
+        "B g:B",
+        "A g:A",
+        "B g:A",
+        "编译错误：A.g 无法访问 B.f"
+      ],
+      "answerIndex": 0,
+      "explanation": "非静态方法默认采用虚方法调用。虽然 a 的静态类型是 A，但实际对象是 B，因此 a.f() 调用 B 重写的 f；A.g() 内部的 this.f() 也会动态分派到 B.f()，最终输出 B g:B。",
+      "tags": [
+        "继承",
+        "重写",
+        "动态分派"
+      ],
+      "expectedOutput": "B g:B",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "7acf86c1df2075f798632131a6b8fb0b7f622e1736dfeb7ed506d6bde11c4ee6",
+      "createdAt": 1798136757387
+    },
+    {
+      "id": "java-static-init-order",
+      "language": "java",
+      "topic": "静态初始化顺序",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "public class Main {\n    static int x = 10;\n    static {\n        x += 5;\n        System.out.println(\"static \" + x);\n    }\n    static int y = x * 2;\n    public static void main(String[] args) {\n        System.out.println(y);\n    }\n}",
+      "question": "类的静态字段按源码顺序初始化后，控制台会输出什么？",
+      "options": [
+        "仅输出 30",
+        "static 10，然后输出 30",
+        "static 15，然后输出 15",
+        "static 15\n30"
+      ],
+      "answerIndex": 3,
+      "explanation": "类首次被主动使用时先执行静态初始化，顺序按源码：x 先赋值为 10，静态块把 x 加到 15 并输出一行，随后 y 才被赋值为 x * 2 即 30。main 中再输出 y，因此两行依次是 static 15 和 30。",
+      "tags": [
+        "static",
+        "类初始化",
+        "执行顺序"
+      ],
+      "expectedOutput": "static 15\n30",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "29ad49096b87aa7fb54caabaf076eb7af786ff4f69b05929bca8afb79c2ad9a4",
+      "createdAt": 1798136757386
+    },
+    {
+      "id": "java-type-erasure",
+      "language": "java",
+      "topic": "泛型类型擦除",
+      "kind": "behavior",
+      "difficulty": 3,
+      "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> strings = new ArrayList<>();\n        List<Integer> ints = new ArrayList<>();\n        strings.add(\"x\");\n        ints.add(1);\n        System.out.println(strings.getClass() == ints.getClass());\n    }\n}",
+      "question": "程序运行后，关于 getClass() 比较的结果及原因，下列哪项正确？",
+      "options": [
+        "编译错误：getClass() 不能用于泛型集合",
+        "输出 false：不同泛型参数会生成不同的类",
+        "输出 true：类型参数被擦除，运行时两者都是 ArrayList",
+        "输出 true：因为 String 和 Integer 的父类都是 Object"
+      ],
+      "answerIndex": 2,
+      "explanation": "泛型只存在于编译期，List<String> 与 List<Integer> 的类型参数会被擦除，运行时两者的对象都是 ArrayList。getClass() 返回同一个 Class 对象，所以比较结果为 true；这与元素类型无关。",
+      "tags": [
+        "泛型",
+        "类型擦除",
+        "List"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "1d88c5b0f68fa8a2c6e8a5c8bb8abc9a4b57908677e8d845625791ec123661da",
+      "createdAt": 1798136757385
+    },
+    {
+      "id": "java-switch-finally",
+      "language": "java",
+      "topic": "switch 穿透与 finally",
+      "kind": "bug",
+      "difficulty": 3,
+      "code": "public class Main {\n    static String f(int n) {\n        String r = \"\";\n        try {\n            switch (n) {\n                case 1:\n                    r += \"A\";\n                case 2:\n                    r += \"B\";\n                    break;\n                default:\n                    r += \"X\";\n            }\n            return r;\n        } finally {\n            r += \"F\";\n        }\n    }\n    public static void main(String[] args) {\n        System.out.println(f(1));\n    }\n}",
+      "question": "方法 f(1) 的返回值是什么，原因是什么？",
+      "options": [
+        "ABF：finally 会在返回前把 F 追加到返回值中",
+        "A：switch 只执行匹配到的第一个 case",
+        "AB：case 1 缺少 break 发生穿透，finally 修改局部变量不改变已确定的返回值",
+        "编译错误：finally 中不能修改局部变量 r"
+      ],
+      "answerIndex": 2,
+      "explanation": "case 1 后没有 break，会穿透到 case 2，r 依次拼接为 AB。return r 时返回值已经确定；finally 虽然把局部变量 r 改成 ABF，但只修改局部变量，不会改变即将返回的字符串，因此 f(1) 仍返回 AB。",
+      "tags": [
+        "switch",
+        "finally",
+        "穿透"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "a567ff0491a5d29e19db8a4e319f5b6adb80f25043e4804ee8c34b9d98eec1c6",
+      "createdAt": 1798136757384
+    },
+    {
+      "id": "java-array-pairs-complexity",
+      "language": "java",
+      "topic": "嵌套循环与复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "public class Main {\n    static int pairs(int[] a) {\n        int count = 0;\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] == a[j]) {\n                    count++;\n                }\n            }\n        }\n        return count;\n    }\n    public static void main(String[] args) {\n        System.out.println(pairs(new int[]{1, 2, 1, 3, 1}));\n    }\n}",
+      "question": "方法 pairs 的时间复杂度、额外空间复杂度与返回值分别是什么？",
+      "options": [
+        "O(n) 时间，O(n) 额外空间，返回 3",
+        "O(n^2) 时间，O(n) 额外空间，返回 2",
+        "O(n log n) 时间，O(1) 额外空间，返回 3",
+        "O(n^2) 时间，O(1) 额外空间，返回 3"
+      ],
+      "answerIndex": 3,
+      "explanation": "两层循环遍历所有 i<j 的下标对，比较 a[i] 与 a[j]，因此时间复杂度是 O(n^2)；只用常数个变量，额外空间为 O(1)。数组里数字 1 出现 3 次，产生 C(3,2)=3 个相等数对，返回 3。",
+      "tags": [
+        "数组",
+        "复杂度",
+        "双循环"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "ffc1674ae8588a89b1f496819960bae3950d60a1df9a765f7b91954e70991d6e",
+      "createdAt": 1798136757383
+    },
+    {
+      "id": "java-interface-default-method",
+      "language": "java",
+      "topic": "接口默认方法",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "public class Main {\n    interface Greeter {\n        default String greet() { return \"default\"; }\n    }\n    static class Plain implements Greeter {}\n    static class Loud implements Greeter {\n        public String greet() { return \"loud\"; }\n    }\n    public static void main(String[] args) {\n        Greeter a = new Plain();\n        Greeter b = new Loud();\n        System.out.println(a.greet() + \" \" + b.greet());\n    }\n}",
+      "question": "通过接口类型 Greeter 调用 greet() 后，控制台输出的内容是什么？",
+      "options": [
+        "default loud",
+        "default default",
+        "loud loud",
+        "编译错误：Plain 没有实现 greet()"
+      ],
+      "answerIndex": 0,
+      "explanation": "接口中的 default 方法提供默认实现。Plain 没有重写 greet，因此调用接口提供的默认实现，返回 default；Loud 重写了 greet，通过 Greeter 引用调用时动态分派到 Loud 的实现，返回 loud。两者拼接后输出 default loud。",
+      "tags": [
+        "接口",
+        "default方法",
+        "多态"
+      ],
+      "expectedOutput": "default loud",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "198bfec223a5d7cdecf977ca04a87a18af47442d971e1163514e7c46dfa525fb",
+      "createdAt": 1798136757382
+    },
+    {
+      "id": "java-try-with-resources-order",
+      "language": "java",
+      "topic": "try-with-resources",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "public class Main {\n    static class Resource implements AutoCloseable {\n        private final String name;\n        Resource(String name) {\n            this.name = name;\n            System.out.println(\"open \" + name);\n        }\n        @Override\n        public void close() {\n            System.out.println(\"close \" + name);\n        }\n    }\n    public static void main(String[] args) {\n        try (Resource a = new Resource(\"A\");\n             Resource b = new Resource(\"B\")) {\n            System.out.println(\"body\");\n        }\n    }\n}",
+      "question": "两个资源在 try-with-resources 中创建后，控制台按什么顺序输出哪些内容？",
+      "options": [
+        "open A，open B，body，close B，close A",
+        "open A，open B，body，close A，close B",
+        "open A，body，open B，close A，close B",
+        "open A，open B，close A，close B，body"
+      ],
+      "answerIndex": 0,
+      "explanation": "try-with-resources 会按声明顺序创建资源，依次输出 open A、open B；然后执行代码块输出 body；退出时按声明的逆序自动关闭资源，先 close B 再 close A，因此共输出五行。",
+      "tags": [
+        "try-with-resources",
+        "AutoCloseable",
+        "关闭顺序"
+      ],
+      "expectedOutput": "open A\nopen B\nbody\nclose B\nclose A",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "7ced408cb850e0291c7499d9685f460d99fc36044c5bdd902637c7d221c86857",
+      "createdAt": 1798136757381
+    },
+    {
+      "id": "cpp-pass-by-value-reference",
+      "language": "cpp",
+      "topic": "指针、引用与传参",
+      "kind": "predict_output",
+      "difficulty": 1,
+      "code": "#include <iostream>\nvoid byValue(int x) { x += 10; }\nvoid byRef(int& x) { x += 10; }\nvoid byPtr(int* x) { *x += 10; }\nint main() {\n    int a = 1;\n    int* p = &a;\n    byValue(*p);\n    byRef(a);\n    byPtr(p);\n    std::cout << a << '\\n';\n}",
+      "question": "依次调用 byValue、byRef、byPtr 后，变量 a 的输出是什么？",
+      "options": [
+        "1",
+        "11",
+        "21",
+        "31"
+      ],
+      "answerIndex": 2,
+      "explanation": "byValue 接收的是副本，对 x 的修改不影响实参；byRef 通过引用直接修改 a；byPtr 通过指针解引用修改 a。每次成功修改都会累加 10，所以 a 最终为 21，程序输出 21。",
+      "tags": [
+        "指针",
+        "引用",
+        "传参"
+      ],
+      "expectedOutput": "21",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "fff1f66247a35c740db20a4222a920697469d1d81fc3ec5e58b6a7d51620d3de",
+      "createdAt": 1798136757380
+    },
+    {
+      "id": "cpp-vector-growth-amortized",
+      "language": "cpp",
+      "topic": "vector 扩容与均摊复杂度",
+      "kind": "complexity",
+      "difficulty": 2,
+      "code": "#include <vector>\nint main() {\n    std::vector<int> v;\n    for (int i = 0; i < 100000; ++i) {\n        v.push_back(i);\n    }\n    return 0;\n}",
+      "question": "连续 n 次 push_back 的均摊时间复杂度，以及扩容方式，下列哪项正确？",
+      "options": [
+        "每次插入都搬移全部元素，总时间 O(n^2)",
+        "最坏 O(1)，因为扩容时只搬移新加入的一个元素",
+        "均摊 O(log n)，因为每次扩容都要二分查找位置",
+        "均摊 O(1)；容量不足时通常按几何级数扩容并搬移旧元素"
+      ],
+      "answerIndex": 3,
+      "explanation": "vector 在容量不足时会重新分配更大的缓冲区并搬移旧元素。标准库通常按几何级数增长，每个元素在一系列 push_back 中被搬移的次数有常数上界，因此 n 次插入的总拷贝代价为 O(n)，均摊每次 O(1)。",
+      "tags": [
+        "vector",
+        "扩容",
+        "均摊复杂度"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "b2882001d6fd6e5f39558735fb760bbd74ca6f48df4fbb0b1769700861deb341",
+      "createdAt": 1798136757379
+    },
+    {
+      "id": "cpp-virtual-destructor",
+      "language": "cpp",
+      "topic": "虚析构函数",
+      "kind": "behavior",
+      "difficulty": 2,
+      "code": "#include <iostream>\nstruct Base {\n    virtual ~Base() { std::cout << \"B\"; }\n};\nstruct Derived : Base {\n    ~Derived() override { std::cout << \"D\"; }\n};\nint main() {\n    Base* p = new Derived();\n    delete p;\n    std::cout << '\\n';\n}",
+      "question": "Base 的析构函数声明为 virtual，这对通过 Base* 执行 delete 的结果起什么作用？",
+      "options": [
+        "只调用 Base 析构输出 B",
+        "编译错误：Derived 不能使用 override 标记析构函数",
+        "先输出 D，再输出 B，随后换行",
+        "只调用 Derived 析构输出 D，Base 析构被跳过"
+      ],
+      "answerIndex": 2,
+      "explanation": "析构函数声明为 virtual 后，delete 一个 Base* 会按对象的动态类型调用析构函数。这里动态类型是 Derived，因此先执行 Derived 的析构函数输出 D，再执行 Base 的析构函数输出 B，最后换行。",
+      "tags": [
+        "虚析构",
+        "多态",
+        "delete"
+      ],
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "f763bda8ecb4064d4d1ea7cae2cbe58b6c8003903bda388b71f307cc70f2790d",
+      "createdAt": 1798136757378
+    },
+    {
+      "id": "cpp-unsigned-overflow",
+      "language": "cpp",
+      "topic": "无符号整数溢出",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "#include <iostream>\n#include <cstdint>\n#include <limits>\nint main() {\n    std::uint32_t a = std::numeric_limits<std::uint32_t>::max();\n    a += 1;\n    std::uint8_t b = 250;\n    b += 10;\n    std::cout << a << ' ' << static_cast<int>(b) << '\\n';\n}",
+      "question": "uint32_t 与 uint8_t 回绕后，控制台输出什么？",
+      "options": [
+        "4294967295 4",
+        "0 260",
+        "0 4",
+        "编译错误：无符号数不能自增到超出表示范围"
+      ],
+      "answerIndex": 2,
+      "explanation": "uint32_t 与 uint8_t 都是无符号类型，运算按模 2 的对应位宽回绕，这是 C++ 明确定义的行为。uint32_t 最大值加 1 得到 0；uint8_t 的 250 加 10 后取模 256 得到 4，程序输出 0 4。",
+      "tags": [
+        "无符号",
+        "溢出",
+        "uint8_t"
+      ],
+      "expectedOutput": "0 4",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "285b2b978f2706446ea1f2caa7659bae4a51a37e17450c628c0e05800d419b8d",
+      "createdAt": 1798136757377
+    },
+    {
+      "id": "cpp-operator-precedence",
+      "language": "cpp",
+      "topic": "运算符优先级",
+      "kind": "predict_output",
+      "difficulty": 3,
+      "code": "#include <iostream>\nint main() {\n    int x = 1 + 2 * 3;\n    int y = 10 - 2 - 3;\n    bool z = 3 & 1 == 1;\n    int w = 1 << 2 + 1;\n    std::cout << x << ' ' << y << ' ' << z << ' ' << w << '\\n';\n}",
+      "question": "四个表达式中运算符的优先级决定结果，控制台输出什么？",
+      "options": [
+        "7 5 0 8",
+        "7 5 1 8",
+        "9 5 1 8",
+        "7 9 1 32"
+      ],
+      "answerIndex": 1,
+      "explanation": "乘法优先于加法，1 + 2 * 3 得 7；减法和加法同级且左结合，10 - 2 - 3 得 5；相等比较优先于按位与，3 & (1 == 1) 得 1；相加优先于左移，1 << (2 + 1) 得 8。bool 默认输出 1。",
+      "tags": [
+        "优先级",
+        "位移",
+        "位运算"
+      ],
+      "expectedOutput": "7 5 1 8",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "f98e6e6231bedf25ebd1e279db7a68976871e4fdb897b3282dea11cb222db58f",
+      "createdAt": 1798136757376
+    },
+    {
+      "id": "cpp-move-semantics",
+      "language": "cpp",
+      "topic": "移动语义",
+      "kind": "predict_output",
+      "difficulty": 3,
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\nstruct Box {\n    std::string s;\n    explicit Box(std::string v) : s(std::move(v)) {}\n    Box(const Box& other) : s(other.s) { std::cout << 'C'; }\n    Box(Box&& other) noexcept : s(std::move(other.s)) { std::cout << 'M'; }\n};\nint main() {\n    Box a(\"hi\");\n    Box b = a;\n    Box c = std::move(a);\n    std::cout << '\\n';\n}",
+      "question": "构造 b 与 c 时分别调用拷贝还是移动构造函数，输出什么？",
+      "options": [
+        "CC",
+        "MC",
+        "CM",
+        "MM"
+      ],
+      "answerIndex": 2,
+      "explanation": "Box b = a 调用拷贝构造函数，输出 C；Box c = std::move(a) 把 a 转为右值，调用移动构造函数，输出 M。移动后 a 的内容处于有效但未指定状态，不过代码不再读取它，因此输出 CM。",
+      "tags": [
+        "移动语义",
+        "拷贝构造",
+        "std::move"
+      ],
+      "expectedOutput": "CM",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "0be4fcebe51f0dc1e74df5cc1c7070992892d3577eb46c170ffa8bb5f1591653",
+      "createdAt": 1798136757375
+    },
+    {
+      "id": "cpp-template-const-ref",
+      "language": "cpp",
+      "topic": "函数模板与 const 引用",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "#include <iostream>\ntemplate <typename T>\nconst T& larger(const T& a, const T& b) {\n    return (a < b) ? b : a;\n}\nint main() {\n    int x = 3, y = 7;\n    const int& r = larger(x, y);\n    x = 10;\n    std::cout << r << ' ' << larger(x, y) << '\\n';\n}",
+      "question": "保留引用 r 并再次调用 larger 后，控制台输出什么？",
+      "options": [
+        "7 7",
+        "10 10",
+        "3 7",
+        "7 10"
+      ],
+      "answerIndex": 3,
+      "explanation": "larger 是函数模板，返回 const T&，不会复制实参。首次调用 larger(x, y) 时返回 y 的引用，所以 r 绑定到 y，之后修改 x 不影响 r，输出 7；第二次调用 larger(x, y) 时 x 已为 10，返回 x 的引用，输出 10。",
+      "tags": [
+        "模板",
+        "const引用",
+        "函数返回值"
+      ],
+      "expectedOutput": "7 10",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "5255a9d88fd65f2320cfe557e6a5fced42f8a955e1549e609cb7658721780644",
+      "createdAt": 1798136757374
+    },
+    {
+      "id": "cpp-static-member-count",
+      "language": "cpp",
+      "topic": "静态成员计数",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "#include <iostream>\nstruct Counter {\n    static int count;\n    Counter() { ++count; }\n    ~Counter() { --count; }\n};\nint Counter::count = 0;\nint main() {\n    Counter a;\n    {\n        Counter b;\n        Counter c;\n    }\n    std::cout << Counter::count << '\\n';\n}",
+      "question": "内层作用域结束并打印 Counter::count 时，输出什么？",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "0"
+      ],
+      "answerIndex": 1,
+      "explanation": "静态成员 count 属于类而不是某个对象，构造函数使其自增，析构函数使其自减。创建 a、b、c 后 count 为 3；内层作用域结束时 b 和 c 析构，count 降为 1；a 要到 main 结束才析构，所以程序输出 1。",
+      "tags": [
+        "static",
+        "静态成员",
+        "生命周期"
+      ],
+      "expectedOutput": "1",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "1ba58ed55c949f9452cb81460531c5f4343a00ee6413a5ac248d34b8952fbf67",
+      "createdAt": 1798136757373
+    },
+    {
+      "id": "cpp-construction-destruction-order",
+      "language": "cpp",
+      "topic": "构造与析构顺序",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "#include <iostream>\nstruct Part {\n    const char* name;\n    Part(const char* n) : name(n) { std::cout << '+' << name; }\n    ~Part() { std::cout << '-' << name; }\n};\nstruct Whole {\n    Part first{\"first\"};\n    Part second{\"second\"};\n    Whole() { std::cout << 'W'; }\n    ~Whole() { std::cout << \"~W\"; }\n};\nint main() {\n    {\n        Whole w;\n    }\n    std::cout << '\\n';\n}",
+      "question": "构造并销毁 Whole 对象时，控制台按什么顺序输出？",
+      "options": [
+        "+first+secondW~W-second-first",
+        "+first+secondW-second-first~W",
+        "+first+secondW~W-first-second",
+        "+second+firstW~W-first-second"
+      ],
+      "answerIndex": 0,
+      "explanation": "构造时先按成员声明顺序初始化 first 和 second，再执行 Whole 的构造函数体；析构时顺序相反：先执行 ~Whole 的函数体，再逆序析构成员 second、first。因此输出 +first+secondW~W-second-first。",
+      "tags": [
+        "构造顺序",
+        "析构顺序",
+        "成员初始化"
+      ],
+      "expectedOutput": "+first+secondW~W-second-first",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "4289df0752e3e62b623ee8ab9ce623eaa4f73deacf4f31a610315166bf2dc3b4",
+      "createdAt": 1798136757372
+    },
+    {
+      "id": "cpp-operator-overloading",
+      "language": "cpp",
+      "topic": "运算符重载",
+      "kind": "predict_output",
+      "difficulty": 2,
+      "code": "#include <iostream>\nstruct Vec {\n    int x;\n    int y;\n    Vec operator+(const Vec& other) const {\n        return Vec{x + other.x, y + other.y};\n    }\n};\nint main() {\n    Vec a{1, 2};\n    Vec b{3, 4};\n    Vec c = a + b;\n    std::cout << c.x << ',' << c.y << '\\n';\n}",
+      "question": "执行 Vec 的加法运算符重载后，控制台输出的内容是什么？",
+      "options": [
+        "4,6",
+        "3,4",
+        "4,2",
+        "1,2"
+      ],
+      "answerIndex": 0,
+      "explanation": "Vec 定义了成员 operator+，a + b 会调用它并返回一个临时 Vec，其成员按顺序初始化为 1 + 3 = 4 和 2 + 4 = 6。随后分别输出 c.x 和 c.y，中间用逗号分隔，最终输出 4,6。",
+      "tags": [
+        "运算符重载",
+        "struct",
+        "返回值"
+      ],
+      "expectedOutput": "4,6",
+      "source": "seed",
+      "model": "seed-v1",
+      "contentHash": "828b8d062deddb0044fd1008ab0cfdeee0c48e652df82bcc3edcb8b08f0d2a39",
+      "createdAt": 1798136757371
+    }
+  ]
+}
