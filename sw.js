@@ -1,5 +1,5 @@
 /* CodeTok service worker: app shell + seed JSON offline, network-first pages. */
-const CACHE = "codetok-shell-v2";
+const CACHE = "codetok-shell-v3";
 const SCOPE_URL = new URL(self.registration.scope);
 const BASE = SCOPE_URL.pathname.endsWith("/") ? SCOPE_URL.pathname : `${SCOPE_URL.pathname}/`;
 const INDEX = `${BASE}index.html`;

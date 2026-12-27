@@ -1,4 +1,4 @@
 :HL["/CodeTok/_next/static/chunks/1v3r67sq2qq2s.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"unC5O9dK6FMXOtOeoIqiD","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Y4FLEXWQJeNEb724g2uPc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
