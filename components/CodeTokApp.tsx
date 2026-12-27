@@ -353,14 +353,37 @@ export function CodeTokApp() {
   /* Feed handlers                                                    */
   /* ---------------------------------------------------------------- */
 
-  function handleSelect(cardId: string, index: number) {
+  const savingAnswers = useRef(new Set<string>());
+
+  async function handleSelect(cardId: string, index: number) {
     if (ratedIdsRef.current.has(cardId)) return;
     const existing = sessionRef.current[cardId];
     if (existing?.selected !== undefined) return;
     if (!shownAtRef.current.has(cardId)) {
       shownAtRef.current.set(cardId, Date.now());
     }
-    updateSessionEntry(cardId, { selected: index, skipped: false });
+    // 先落库再揭晓答案，快速滑走也保留首答。评分只更新同一行。
+    if (savingAnswers.current.has(cardId)) return;
+    savingAnswers.current.add(cardId);
+    const attemptId = newId();
+    const at = Date.now();
+    try {
+      await db.transaction("rw", db.cards, db.attempts, async () => {
+        const card = await db.cards.get(cardId);
+        if (!card) throw new Error("题目不存在");
+        await db.attempts.add({
+          id: attemptId, cardId, at, selectedIndex: index,
+          correct: index === card.answerIndex, rating: null,
+          wasNew: card.srs.state === 0,
+          elapsedMs: Math.max(0, at - (shownAtRef.current.get(cardId) ?? at)),
+        });
+      });
+      updateSessionEntry(cardId, { attemptId, selected: index, skipped: false });
+    } catch {
+      showToast("未能保存答案，请检查存储空间后重新选择。", "error");
+    } finally {
+      savingAnswers.current.delete(cardId);
+    }
   }
 
   function handleToggleExplanation(cardId: string) {
@@ -384,7 +407,6 @@ export function CodeTokApp() {
     }
     ratingInFlightRef.current = true;
     setRatingBusyCardId(cardId);
-    const shownAt = shownAtRef.current.get(cardId) ?? Date.now();
     try {
       const result = await db.transaction(
         "rw",
@@ -393,22 +415,12 @@ export function CodeTokApp() {
         async () => {
           const current = await db.cards.get(cardId);
           if (!current) throw new Error("这张卡片已经被删除。");
-          const selected = entry.selected as number;
-          const correct = selected === current.answerIndex;
-          const wasNew = current.srs.state === 0;
+          if (!entry.attemptId || !(await db.attempts.update(entry.attemptId, { rating }))) {
+            throw new Error("找不到本次作答，请重新答题。");
+          }
           const now = Date.now();
           const next = reviewCard(current.due, current.srs, rating, now);
           await db.cards.update(cardId, { due: next.due, srs: next.srs });
-          await db.attempts.add({
-            id: newId(),
-            cardId,
-            at: now,
-            selectedIndex: selected,
-            correct,
-            rating,
-            wasNew,
-            elapsedMs: Math.max(0, now - shownAt),
-          });
           return { next, now };
         },
       );
@@ -694,6 +706,7 @@ export function CodeTokApp() {
       if (!current) return;
 
       if (event.key >= "1" && event.key <= "4") {
+        if (!document.querySelector('[data-testid="feed-card"] .feed-options')) return;
         const index = Number(event.key) - 1;
         if (sessionRef.current[current.id]?.selected === undefined) {
           event.preventDefault();

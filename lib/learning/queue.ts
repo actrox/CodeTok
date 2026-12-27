@@ -54,7 +54,7 @@ export function countNewIntroducedToday(attempts: Attempt[], now: number): numbe
   const start = startOfDay(now);
   let count = 0;
   for (const attempt of attempts) {
-    if (attempt.at >= start && attempt.wasNew) count += 1;
+    if (attempt.at >= start && attempt.wasNew && attempt.rating !== null) count += 1;
   }
   return count;
 }

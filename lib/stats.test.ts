@@ -107,3 +107,12 @@ describe("computeStats", () => {
     expect(accuracyLabel(1)).toBe("100%");
   });
 });
+
+it("跳过评分保留首答，重复作答不冲掉首错，记得率仅统计自评", () => {
+  const first = makeAttempt({ cardId: "x", at: NOW - 20, correct: false, rating: null, wasNew: true });
+  const retry = makeAttempt({ cardId: "x", at: NOW, correct: true, rating: 3, wasNew: true });
+  const result = computeStats([], [retry, first], NOW, 10);
+  expect(result.today.firstTryAccuracy).toBe(0);
+  expect(result.recallRate).toBe(1);
+  expect(result.today.newIntroducedToday).toBe(1);
+});

@@ -1,6 +1,6 @@
 {
   "name": "codetok",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "像刷短视频一样刷代码理解题。纯静态、本地优先、BYOK。",
   "scripts": {

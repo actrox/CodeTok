@@ -119,3 +119,19 @@ test.describe("预置题库与答题闭环", () => {
     await waitForDifferentQuestion(page, active.question);
   });
 });
+
+test("预测模式隐藏选项，答错后不自评也保留首答", async ({ page }) => {
+  await waitForFeed(page);
+  const card = page.getByTestId("feed-card");
+  await card.getByText("隐藏选项，先写预测").click();
+  await expect(card.locator(".feed-options")).toHaveCount(0);
+  await card.locator("textarea").fill("先推理");
+  await card.getByText("对照选项并作答").click();
+  await answerActive(page, false);
+  await expect(page.getByTestId("answer-feedback")).toContainText("答错了");
+  await page.reload();
+  await waitForFeed(page);
+  const attempts = await readAttempts(page);
+  expect(attempts).toHaveLength(1);
+  expect(attempts[0]).toMatchObject({ correct: false, rating: null, wasNew: true });
+});

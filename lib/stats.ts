@@ -68,16 +68,19 @@ export function computeStats(
     (card) => !card.suspended && card.srs.state !== 0 && card.due <= now,
   );
 
-  const todayGraded = todayAttempts.filter((attempt) => attempt.correct !== null);
-  const todayFirstTry = todayGraded.filter((attempt) => attempt.wasNew);
-  const todayCorrect = todayGraded.filter((attempt) => attempt.correct === true);
+  // 未自评的新题可再次出现，跨会话只取时间最早的一次判定。
+  const firstAnswers = new Map<string, Attempt>();
+  for (const attempt of attempts) {
+    if (!attempt.wasNew || attempt.correct === null) continue;
+    const previous = firstAnswers.get(attempt.cardId);
+    if (!previous || attempt.at < previous.at) firstAnswers.set(attempt.cardId, attempt);
+  }
+  const firstTryGraded = Array.from(firstAnswers.values());
+  const todayFirstTry = firstTryGraded.filter((attempt) => attempt.at >= todayStart);
   const todayFirstTryCorrect = todayFirstTry.filter(
     (attempt) => attempt.correct === true,
   );
 
-  const firstTryGraded = attempts.filter(
-    (attempt) => attempt.wasNew && attempt.correct !== null,
-  );
   const firstTryCorrect = firstTryGraded.filter(
     (attempt) => attempt.correct === true,
   );
@@ -161,7 +164,7 @@ export function computeStats(
         todayAttempts.filter(
           (attempt) => attempt.rating === 3 || attempt.rating === 4,
         ).length,
-        todayAttempts.length,
+        todayAttempts.filter((a) => a.rating !== null).length,
       ),
       streak: computeStreak(
         attempts.map((attempt) => attempt.at),
@@ -180,7 +183,7 @@ export function computeStats(
     pausedCards: cards.filter((card) => card.suspended).length,
     totalAttempts: attempts.length,
     firstTryAccuracy: rate(firstTryCorrect.length, firstTryGraded.length),
-    recallRate: rate(recall.length, attempts.length),
+    recallRate: rate(recall.length, attempts.filter((a) => a.rating !== null).length),
   };
 }
 

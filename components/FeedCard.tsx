@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
@@ -64,6 +64,9 @@ export function FeedCard({
   const answered = selected !== undefined;
   const correct = answered && selected === card.answerIndex;
   const rating = entry?.rating;
+  const [draft, setDraft] = useState("");
+  const [writing, setWriting] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const explanationOpen = Boolean(entry?.explanationOpen);
   const previews = useMemo(() => previewIntervals(card), [card]);
 
@@ -144,7 +147,26 @@ export function FeedCard({
           {card.question}
         </h2>
 
-        <div className="feed-options" role="group" aria-label="答案选项">
+        {!answered && !writing && (
+          <button type="button" className="ct-expand-btn" onClick={() => setWriting(true)}>
+            隐藏选项，先写预测
+          </button>
+        )}
+        {writing && !answered && (
+          <>
+          <textarea aria-label="预测输出或写下推理" placeholder="写出预测的输出、推理或代码。草稿仅供本次对照。"
+            rows={3} style={{ width: "100%", font: "inherit", borderRadius: 10, padding: 10 }}
+            value={draft} maxLength={1500} onChange={event => setDraft(event.target.value)} />
+          {!revealed && <button type="button" className="ct-expand-btn" onClick={() => setRevealed(true)}>
+            对照选项并作答
+          </button>}
+          </>
+        )}
+        {answered && draft && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>我的推理 · {draft}</p>}
+        {answered && draft.trim() && card.kind === "predict_output" && card.expectedOutput && (
+          <p>{draft.trim() === card.expectedOutput.trim() ? "预测文本一致" : "预测文本有差异"} · 参考输出 <code>{card.expectedOutput}</code></p>
+        )}
+        {(!writing || revealed || answered) && <div className="feed-options" role="group" aria-label="答案选项">
           {card.options.map((option, optionIndex) => {
             const isSelected = selected === optionIndex;
             const isCorrectOption = optionIndex === card.answerIndex;
@@ -179,7 +201,7 @@ export function FeedCard({
               </button>
             );
           })}
-        </div>
+        </div>}
 
         {answered ? (
           <>
@@ -261,7 +283,7 @@ export function FeedCard({
             ) : (
               <div className="feed-rating">
                 <div className="feed-rating-head">
-                  <span>这道题你掌握得怎么样？</span>
+                  <span>{correct ? "这道题你掌握得怎么样？" : "答错了，建议选「忘了」或「模糊」"}</span>
                   <span className="feed-rating-hint">自评后自动进入下一题</span>
                 </div>
                 <div className="feed-rating-grid">

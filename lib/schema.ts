@@ -150,7 +150,7 @@ export interface Attempt {
   at: number;
   selectedIndex: number | null;
   correct: boolean | null;
-  rating: RatingValue;
+  rating: RatingValue | null;
   wasNew: boolean;
   elapsedMs: number;
 }
@@ -253,7 +253,7 @@ export const attemptSchema = z.object({
   at: z.number().finite(),
   selectedIndex: z.number().int().min(0).max(3).nullable(),
   correct: z.boolean().nullable(),
-  rating: ratingSchema,
+  rating: ratingSchema.nullable(),
   wasNew: z.boolean(),
   elapsedMs: z.number().finite().nonnegative(),
 });

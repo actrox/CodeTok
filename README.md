@@ -2,6 +2,16 @@
 
 [在线使用](https://actrox.github.io/CodeTok/) · [下载 Android APK](https://github.com/actrox/CodeTok/releases/latest) · [设计与开发说明](./CodeTok-开发文档.md)
 
+## 0.2.0 更新
+
+选择答案即保存作答，自评后再排期。首答正确率按题取最早答案，未自评记录不参与记得率。可隐藏选项先写预测，答后对照思路。仅对带有参考输出的预测题进行文本比较，不运行用户代码。
+
+[下载 CodeTok-0.2.0.apk](https://github.com/actrox/CodeTok/releases/download/v0.2.0/CodeTok-0.2.0.apk) · [历史版本](https://github.com/actrox/CodeTok/releases)
+
+本次 APK 使用上一版的原生容器、当前网页构建产物和原发布证书。安装前可在 Release 核对 SHA-256。仓库不包含签名材料。自行构建时可用环境变量 `TOK_SIGNING_PROPERTIES` 指向源码目录之外的签名配置，密钥库路径相对于配置文件。
+
+
+
 像刷短视频一样刷代码理解题：一屏一题，读代码、选答案、看解析，再用 FSRS 安排复习。
 
 纯静态 Web / PWA，无后端、无登录、无遥测。题目可以来自预置 seed 题库，也可以由你在浏览器里配置的 OpenAI-compatible AI 现场生成。所有卡片、作答记录和生成记录都保存在当前浏览器的 IndexedDB 里；API Key 只以 AES-GCM 密文存储，加密密钥是不可导出的 CryptoKey。
@@ -67,12 +77,12 @@ npm run preview      # 本地静态预览
 npm run android:sync       # build + cap sync
 npm run android:apk        # build + sync + gradle assembleRelease
 # 输出：android/app/build/outputs/apk/release/app-release.apk
-# 已签名的发布包也复制到工作区根目录：CodeTok-0.1.1.apk
+# 已签名的发布包也复制到工作区根目录：CodeTok-0.2.0.apk
 ```
 
-当前已签名的 APK：[CodeTok-0.1.1.apk](../CodeTok-0.1.1.apk)（SHA-256 `a4a029d6…ce158f8`，约 2.8 MB，versionCode 2）。签名证书主题为 `CN=liar`，与仓库已有 GitTok 发布包的证书 SHA-256 指纹一致（`bdd14d60…34a21e`）。
+当前已签名的 APK：[CodeTok-0.2.0.apk](https://github.com/actrox/CodeTok/releases/download/v0.2.0/CodeTok-0.2.0.apk)（versionCode 3）。签名证书主题为 `CN=liar`，与仓库已有 GitTok 发布包的证书 SHA-256 指纹一致（`bdd14d60…34a21e`）。
 
-安装到 Android 设备：`adb install CodeTok-0.1.1.apk`。它与 GitTok 使用不同的 applicationId（`com.codetok.app`），可以同时安装。
+安装到 Android 设备：`adb install CodeTok-0.2.0.apk`。它与 GitTok 使用不同的 applicationId（`com.codetok.app`），可以同时安装。
 
 需要 JDK 21 与 Android SDK（Platform 37）；当前环境使用 `/opt/android-sdk`，路径写在 `android/local.properties`。发布 APK 使用本仓库已有的 `liar` 发布签名密钥（与 GitTok 相同的 Android Keystore，别名 `liar`），密钥库与 `android/keystore.properties` 已被 `.gitignore` 排除。arm64 容器里 `scripts/build-android.mjs` 会自动改用 `/opt/gradle` 与 `/opt/android-arm-tools/aapt2`，普通机器 / CI 使用项目 Gradle wrapper。
 
@@ -179,7 +189,7 @@ npm run seed:generate
 ## 学习算法与队列
 
 - 新卡用 `createEmptyCard(now)`；复习用 `fsrs.repeat(card, now)`，评分 1–4 对应 Again / Hard / Good / Easy。
-- 自评后用 `db.transaction("rw", …)` 同时写 `attempts` 和更新 `cards.srs` / `due`。
+- 选答案即写入作答，自评后事务更新该记录和 `cards.srs` / `due`。
 - 队列：`state !== New && due <= now` 的到期卡先来，按 `due` 升序；新卡后补，按创建时间**从新到旧**排序（让刚生成的题尽快出现），受每日新卡上限约束。
 - 跳过：只写 `lastShownAt`，不改 `srs` / `due`；在跳过冷却时间内不再进入队列。
 - 新卡上限使用 `attempts.wasNew` 统计当日已引入的新卡数。
@@ -198,7 +208,7 @@ kv           key
 ```
 
 - `cards` 包含题目、来源、`contentHash`、`due` 和 `srs`。
-- `attempts` 每次自评一条，包含 `selectedIndex`、`correct`、`rating`、`wasNew`、`elapsedMs`。
+- `attempts` 每次选择答案一条，包含 `selectedIndex`、`correct`、`rating`、`wasNew`、`elapsedMs`。
 - `generations` 每次 AI 请求一条（含失败）；只保存安全的元数据。
 - `kv` 目前只用于自动导入标记等非敏感状态。
 
@@ -301,7 +311,7 @@ CI：仓库根目录的 `.github/workflows/ci.yml` 增加了独立的 `codetok` 
 - 纯静态导出：`out/` 可直接部署到 GitHub Pages、Cloudflare Pages、Vercel 或任意静态服务器。
 - 子路径部署：构建时设置 `NEXT_PUBLIC_BASE_PATH=/codetok`，seed、manifest、图标和 Service Worker 会跟随路径。
 - Service Worker 缓存应用壳、从首页 HTML 发现的静态资源和 seed JSON；页面导航使用 network-first，确保线上更新能拿到新 HTML。AI 生成仍需联网。
-- 如果更新了应用壳或 seed，调整 `public/sw.js` 里的缓存版本号 `codetok-shell-v2`，让浏览器清理旧缓存。
+- 如果更新了应用壳或 seed，调整 `public/sw.js` 里的缓存版本号 `codetok-shell-v3`，让浏览器清理旧缓存。
 - GitHub Pages 项目页需要把 `NEXT_PUBLIC_BASE_PATH` 设为仓库名（带前导 `/`）。
 
 ## 验收清单（对照开发文档 §9.2）
