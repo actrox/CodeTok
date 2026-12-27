@@ -1,0 +1,230 @@
+[
+  {
+    "id": "sql-inner-join",
+    "language": "sql",
+    "topic": "INNER JOIN",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "-- schema: students(id, name, class_id), classes(id, name)\nWITH students(id, name, class_id) AS (\n  VALUES (1, 'Ada', 10), (2, 'Ben', NULL), (3, 'Cy', 20)\n),\nclasses(id, name) AS (\n  VALUES (10, 'Math'), (20, 'Art')\n)\nSELECT COUNT(*)\nFROM students s\nJOIN classes c ON s.class_id = c.id;",
+    "question": "查询返回的计数是多少？",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "0"
+    ],
+    "answerIndex": 1,
+    "explanation": "students 中 Ada 和 Cy 的 class_id 分别能匹配 classes 的 10 和 20；Ben 的 class_id 为 NULL，无法通过等值条件匹配，被内连接排除。因此计数为 2。若使用 LEFT JOIN，Ben 也会保留。",
+    "expectedOutput": "2",
+    "tags": [
+      "JOIN",
+      "INNER JOIN",
+      "多表"
+    ]
+  },
+  {
+    "id": "sql-left-join-count",
+    "language": "sql",
+    "topic": "LEFT JOIN 与 COUNT",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "-- schema: users(id, name), orders(id, user_id, amount)\nWITH users(id, name) AS (\n  VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')\n),\norders(id, user_id, amount) AS (\n  VALUES (10, 1, 50), (11, 1, 20), (12, 3, 30)\n)\nSELECT u.id, COUNT(o.id) AS order_count\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.id\nORDER BY u.id;",
+    "question": "查询按 id 排序。对没有订单的用户，order_count 值是多少，为什么？",
+    "options": [
+      "1，因为 LEFT JOIN 为缺少的行补了一条 NULL 记录",
+      "NULL，因为右表没有匹配记录",
+      "0，因为 COUNT(*) 会忽略所有 NULL 行",
+      "0，因为 COUNT(o.id) 只统计非 NULL 的右表值"
+    ],
+    "answerIndex": 3,
+    "explanation": "LEFT JOIN 会为 Ben 保留一行，并把右表的 o.id 等列补成 NULL。COUNT(o.id) 只统计非 NULL 参数，所以 Ben 的结果是 0；若使用 COUNT(*)，则会把这行也计入，得到 1。Cy 有一个订单，结果为 1。",
+    "tags": [
+      "LEFT JOIN",
+      "COUNT",
+      "NULL"
+    ]
+  },
+  {
+    "id": "sql-group-by-having",
+    "language": "sql",
+    "topic": "GROUP BY 与 HAVING",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "-- schema: sales(dept, amount)\nWITH sales(dept, amount) AS (\n  VALUES ('eng', 100), ('eng', 80), ('art', 70), ('ops', 50)\n)\nSELECT dept, SUM(amount) AS total\nFROM sales\nGROUP BY dept\nHAVING SUM(amount) > 60\nORDER BY dept;",
+    "question": "查询结果按 dept 升序。以下哪项依次列出了返回行的 dept 和 total？",
+    "options": [
+      "art 70；eng 180",
+      "art 70；eng 180；ops 50",
+      "eng 180；art 70",
+      "eng 180；art 70；ops 50"
+    ],
+    "answerIndex": 0,
+    "explanation": "GROUP BY 先按 dept 分组，SUM 计算各组总额；HAVING 过滤分组，只保留总额大于 60 的组。ops 的总额为 50，被排除；art 70 和 eng 180 保留。ORDER BY dept 让 art 排在 eng 前面。",
+    "expectedOutput": "art|70\neng|180",
+    "tags": [
+      "GROUP BY",
+      "HAVING",
+      "聚合"
+    ]
+  },
+  {
+    "id": "sql-count-distinct",
+    "language": "sql",
+    "topic": "COUNT DISTINCT",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "-- schema: visits(user_id, page)\nWITH visits(user_id, page) AS (\n  VALUES (1, 'home'), (1, 'about'), (2, 'home'),\n         (2, 'home'), (3, 'about')\n)\nSELECT COUNT(DISTINCT user_id) AS users,\n       COUNT(*) AS visits\nFROM visits;",
+    "question": "查询返回 users 和 visits 两个计数。按 users|visits 格式，结果是什么？",
+    "options": [
+      "3|3",
+      "2|5",
+      "3|5",
+      "5|3"
+    ],
+    "answerIndex": 2,
+    "explanation": "COUNT(*) 统计表中所有行，共 5 次访问；COUNT(DISTINCT user_id) 先对 user_id 去重，只保留 1、2、3 三个不同用户，所以 users 为 3。注意 DISTINCT 不会去掉 visits 中的重复行。",
+    "expectedOutput": "3|5",
+    "tags": [
+      "COUNT",
+      "DISTINCT",
+      "聚合"
+    ]
+  },
+  {
+    "id": "sql-rank-window",
+    "language": "sql",
+    "topic": "窗口函数 RANK",
+    "kind": "predict_output",
+    "difficulty": 3,
+    "code": "-- schema: scores(player, score)\nWITH scores(player, score) AS (\n  VALUES ('Ada', 90), ('Ben', 90), ('Cy', 80), ('Di', 70)\n)\nSELECT player,\n       RANK() OVER (ORDER BY score DESC) AS rnk\nFROM scores\nORDER BY rnk, player;",
+    "question": "结果按 rnk、player 升序，每行格式为 player|rnk。输出是什么？",
+    "options": [
+      "Ada|1，Ben|2，Cy|3，Di|4",
+      "Ada|1，Ben|1，Cy|3，Di|4",
+      "Ada|1，Ben|1，Cy|2，Di|3",
+      "Ada|1，Ben|1，Cy|3，Di|3"
+    ],
+    "answerIndex": 1,
+    "explanation": "RANK 按 score 降序排名，Ada 和 Ben 都是 90 分，并列第 1。RANK 在并列后跳号，所以下一个分数 80 的 Cy 是第 3，而不是第 2；Di 为第 4。若使用 DENSE_RANK，Cy 才是第 2。",
+    "expectedOutput": "Ada|1\nBen|1\nCy|3\nDi|4",
+    "tags": [
+      "窗口函数",
+      "RANK",
+      "排名"
+    ]
+  },
+  {
+    "id": "sql-recursive-cte",
+    "language": "sql",
+    "topic": "递归 CTE",
+    "kind": "predict_output",
+    "difficulty": 3,
+    "code": "-- schema: generated sequence n\nWITH RECURSIVE nums(n) AS (\n  VALUES (1)\n  UNION ALL\n  SELECT n + 1\n  FROM nums\n  WHERE n < 4\n)\nSELECT SUM(n) AS total FROM nums;",
+    "question": "查询返回的 total 是多少？",
+    "options": [
+      "6",
+      "15",
+      "4",
+      "10"
+    ],
+    "answerIndex": 3,
+    "explanation": "递归 CTE 的初始部分是 1。每次迭代把当前的 n 加 1，并在 n 小于 4 时继续，因此依次产生 1、2、3、4；n 等于 4 时 WHERE 条件不再满足，递归停止。SUM 把这四个数相加得到 10。",
+    "expectedOutput": "10",
+    "tags": [
+      "CTE",
+      "递归",
+      "WITH"
+    ]
+  },
+  {
+    "id": "sql-scalar-subquery",
+    "language": "sql",
+    "topic": "标量子查询",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "-- schema: employees(name, salary)\nWITH employees(name, salary) AS (\n  VALUES ('Ada', 120), ('Ben', 90), ('Cy', 150), ('Di', 60)\n)\nSELECT name\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY name;",
+    "question": "查询按 name 升序，每行输出一个名字。结果是什么？",
+    "options": [
+      "Ada 和 Cy",
+      "Ada、Ben 和 Cy",
+      "Cy 和 Ada",
+      "Ada 和 Ben"
+    ],
+    "answerIndex": 0,
+    "explanation": "标量子查询先计算全表平均工资：(120+90+150+60)/4=105。外层查询保留 salary 大于 105 的行，即 Ada（120）和 Cy（150）。ORDER BY name 按字母序排列，因此先输出 Ada，再输出 Cy。",
+    "expectedOutput": "Ada\nCy",
+    "tags": [
+      "子查询",
+      "AVG",
+      "过滤"
+    ]
+  },
+  {
+    "id": "sql-union-dedup",
+    "language": "sql",
+    "topic": "UNION 去重",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "-- schema: a(tag), b(tag)\nWITH a(tag) AS (VALUES ('x'), ('y'), ('x')),\n     b(tag) AS (VALUES ('y'), ('z'))\nSELECT tag\nFROM a\nUNION\nSELECT tag\nFROM b\nORDER BY tag;",
+    "question": "查询按 tag 升序，每行输出一个值。结果是什么？",
+    "options": [
+      "x、x、y、y、z",
+      "x、z",
+      "x、y、z",
+      "y、z"
+    ],
+    "answerIndex": 2,
+    "explanation": "UNION 会合并两个查询的结果并去除重复行。a 中的 x、y 与 b 中的 y、z 合并后，y 只保留一次，得到 x、y、z。若使用 UNION ALL，则保留重复，结果为 x、x、y、y、z。ORDER BY 保证输出顺序。",
+    "expectedOutput": "x\ny\nz",
+    "tags": [
+      "UNION",
+      "去重",
+      "集合"
+    ]
+  },
+  {
+    "id": "sql-null-not-equal",
+    "language": "sql",
+    "topic": "NULL 比较",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "-- schema: tasks(id, status)\nWITH tasks(id, status) AS (\n  VALUES (1, 'open'), (2, NULL), (3, 'done')\n)\nSELECT COUNT(*) AS remaining\nFROM tasks\nWHERE status <> 'done';",
+    "question": "查询想保留所有状态不是 done 的任务。实际返回的 remaining 是多少？",
+    "options": [
+      "2",
+      "1",
+      "0",
+      "3"
+    ],
+    "answerIndex": 1,
+    "explanation": "在 SQL 中，NULL 与任何值用 <> 比较的结果都是 UNKNOWN，而不是 TRUE，因此 WHERE 会把 status 为 NULL 的第 2 行过滤掉。只有 open 行满足条件，计数为 1。若要包含 NULL，应写成 status IS NULL OR status <> 'done'。",
+    "tags": [
+      "NULL",
+      "WHERE",
+      "三值逻辑"
+    ]
+  },
+  {
+    "id": "sql-aggregate-order",
+    "language": "sql",
+    "topic": "聚合排序",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "-- schema: orders(region, amount)\nWITH orders(region, amount) AS (\n  VALUES ('north', 30), ('north', 40), ('south', 60), ('west', 20)\n)\nSELECT region\nFROM orders\nGROUP BY region\nORDER BY SUM(amount) DESC\nLIMIT 1;",
+    "question": "查询只返回一行。结果是什么？",
+    "options": [
+      "south",
+      "west",
+      "north 和 south",
+      "north"
+    ],
+    "answerIndex": 3,
+    "explanation": "GROUP BY region 将订单按地区分组，ORDER BY SUM(amount) DESC 按各组总额从高到低排序：north 为 70，south 为 60，west 为 20。LIMIT 1 只保留第一组，所以返回 north。排序依据是聚合结果，而不是单行金额。",
+    "expectedOutput": "north",
+    "tags": [
+      "ORDER BY",
+      "GROUP BY",
+      "LIMIT"
+    ]
+  }
+]

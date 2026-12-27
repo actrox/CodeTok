@@ -1,0 +1,227 @@
+[
+  {
+    "id": "rs-use-after-move",
+    "language": "rust",
+    "topic": "所有权与移动",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "fn main() {\n    let s = String::from(\"hello\");\n    let t = s;\n    println!(\"{} {}\", s, t);\n}",
+    "question": "这段代码会发生什么？",
+    "options": [
+      "输出 hello hello：String 实现了 Copy",
+      "编译错误：s 的所有权已经移动给 t，之后不能再使用 s",
+      "输出 hello 后 s 变成空字符串",
+      "运行时 panic：堆上的字符串无法复制"
+    ],
+    "answerIndex": 1,
+    "explanation": "String 管理堆上的缓冲区，不实现 Copy。执行 let t = s 时，所有权从 s 移动给 t，s 随即失效；后面的 println! 仍尝试读取 s，借用检查器会报 use of moved value。若需要两个独立的所有者，应写 let t = s.clone()。",
+    "tags": [
+      "所有权",
+      "移动",
+      "借用检查"
+    ]
+  },
+  {
+    "id": "rs-borrow-conflict",
+    "language": "rust",
+    "topic": "借用冲突",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let first = &v[0];\n    v.push(4);\n    println!(\"{}\", first);\n}",
+    "question": "这段代码无法编译，根本原因是什么？",
+    "options": [
+      "Vec 不支持 push 操作，只能重新分配",
+      "first 的生命周期比 v 长，导致悬垂引用",
+      "v 的不可变借用 first 仍在使用，同时尝试对 v 进行可变借用（push）",
+      "整数不能通过引用打印，必须先解引用"
+    ],
+    "answerIndex": 2,
+    "explanation": "借用检查器要求同一时刻不能同时存在冲突的可变借用与不可变借用。first = &v[0] 产生的不可变借用持续到 println!，而 v.push(4) 需要 &mut v，二者重叠，所以编译失败。可以先打印 first 再 push，或改用索引读取，避免借用跨越修改。",
+    "tags": [
+      "借用",
+      "可变借用",
+      "Vec"
+    ]
+  },
+  {
+    "id": "rs-string-str",
+    "language": "rust",
+    "topic": "String 与 &str",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "fn main() {\n    let owned = String::from(\"rust语言\");\n    let borrowed: &str = &owned;\n    println!(\"{} {}\", borrowed.chars().count(), owned.len());\n}",
+    "question": "关于「String 与 &str」，程序运行后的控制台输出是什么？",
+    "options": [
+      "6 10",
+      "6 6",
+      "10 10",
+      "4 10"
+    ],
+    "answerIndex": 0,
+    "explanation": "borrowed 是 &str，借用了 owned 的字符串数据。chars() 按 Unicode 标量值计数，\"rust语言\" 共 6 个；String::len 返回 UTF-8 字节数，\"rust\" 的 4 个字节加两个汉字各 3 个字节，共 10。输出为 6 10。",
+    "expectedOutput": "6 10",
+    "tags": [
+      "String",
+      "&str",
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "rs-iterator-complexity",
+    "language": "rust",
+    "topic": "迭代器与复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "fn main() {\n    let n = 10_000usize;\n    let mut total = 0usize;\n    for i in 0..n {\n        if i % 3 == 0 {\n            total += (0..i).filter(|&j| j % 2 == 0).count();\n        }\n    }\n    println!(\"{}\", total);\n}",
+    "question": "当 n 很大时，这段代码的时间复杂度是多少？",
+    "options": [
+      "O(n)：filter 是惰性的，复杂度只看外层循环",
+      "O(n log n)",
+      "O(1)：count 在编译期算出",
+      "O(n^2)：外层约 n/3 次进入 if，内层每次最多扫描 i 个元素，总量为 Θ(n^2)"
+    ],
+    "answerIndex": 3,
+    "explanation": "外层循环执行 n 次，约每三个 i 进入一次 if；每次内层 (0..i).filter(...).count() 都要扫描 i 个元素。对所有为 3 的倍数的 i 求和得到 Θ(n^2)，filter 的惰性只是避免创建中间集合，并不会跳过元素，因此总时间复杂度为 O(n^2)。",
+    "tags": [
+      "迭代器",
+      "惰性求值",
+      "复杂度"
+    ]
+  },
+  {
+    "id": "rs-option-question-mark",
+    "language": "rust",
+    "topic": "Option 与 ?",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "fn double(s: &str) -> Option<i32> {\n    let n: i32 = s.parse().ok()?;\n    n.checked_mul(2)\n}\n\nfn main() {\n    println!(\"{:?} {:?} {:?}\", double(\"21\"), double(\"x\"), double(\"2147483647\"));\n}",
+    "question": "关于「Option 与 ?」，程序运行后的控制台输出是什么？",
+    "options": [
+      "Some(42) None Some(4294967294)",
+      "Some(42) None None",
+      "Some(42) Some(0) None",
+      "编译错误：? 不能用于 Option"
+    ],
+    "answerIndex": 1,
+    "explanation": "s.parse() 的结果被 .ok() 转成 Option，? 在解析失败时提前返回 None；n.checked_mul(2) 在结果超出 i32 范围时返回 None。\"21\" 得到 Some(42)，\"x\" 提前返回 None，2147483647 乘以 2 溢出也返回 None；Debug 输出依次为 Some(42)、None、None。",
+    "expectedOutput": "Some(42) None None",
+    "tags": [
+      "Option",
+      "?",
+      "checked_mul"
+    ]
+  },
+  {
+    "id": "rs-pattern-matching",
+    "language": "rust",
+    "topic": "模式匹配",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "fn main() {\n    let points = [(0, 0), (0, 3), (-4, 0), (4, 4), (2, 5)];\n    let labels: Vec<&str> = points\n        .iter()\n        .map(|&(x, y)| match (x, y) {\n            (0, 0) => \"origin\",\n            (0, _) => \"y-axis\",\n            (_, 0) => \"x-axis\",\n            (a, b) if a == b => \"diagonal\",\n            _ => \"other\",\n        })\n        .collect();\n    println!(\"{}\", labels.join(\" \"));\n}",
+    "question": "关于「模式匹配」，程序运行后的控制台输出是什么？",
+    "options": [
+      "origin y-axis diagonal x-axis other",
+      "origin y-axis x-axis other diagonal",
+      "origin y-axis x-axis diagonal other",
+      "origin y-axis x-axis other other"
+    ],
+    "answerIndex": 2,
+    "explanation": "match 按顺序匹配：(0, 0) 命中第一臂得到 origin；x 为 0 的 (0, 3) 得到 y-axis；y 为 0 的 (-4, 0) 得到 x-axis；(4, 4) 通过前三个模式后由守卫 a == b 得到 diagonal；其余为 other。最后用空格连接，输出 origin y-axis x-axis diagonal other。",
+    "expectedOutput": "origin y-axis x-axis diagonal other",
+    "tags": [
+      "match",
+      "模式守卫",
+      "元组"
+    ]
+  },
+  {
+    "id": "rs-lifetime-dangling",
+    "language": "rust",
+    "topic": "生命周期",
+    "kind": "behavior",
+    "difficulty": 3,
+    "code": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() {\n        x\n    } else {\n        y\n    }\n}\n\nfn main() {\n    let s1 = String::from(\"abc\");\n    let result;\n    {\n        let s2 = String::from(\"hello\");\n        result = longest(&s1, &s2);\n    }\n    println!(\"{}\", result);\n}",
+    "question": "这段代码无法编译，主要原因是什么？",
+    "options": [
+      "result 可能借用局部变量 s2，但 s2 在内部代码块结束时被释放，result 不能比它活得更久",
+      "longest 要求两个参数生命周期完全相同，而 s1 与 s2 不同，因此调用失败",
+      "String 不能通过 &str 借用，必须先调用 as_str()",
+      "返回 &str 的函数不能接收两个引用参数"
+    ],
+    "answerIndex": 0,
+    "explanation": "longest 的签名要求返回引用与两个输入引用共享生命周期 'a。调用时编译器取 s1 与 s2 中较短的借用范围，即内部代码块；result 在块结束后仍被 println! 使用，相当于让引用比 s2 活得更久，因此借用检查器报错。把最后的使用移入块内，或延长 s2 的生命周期即可。",
+    "tags": [
+      "生命周期",
+      "借用检查",
+      "悬垂引用"
+    ]
+  },
+  {
+    "id": "rs-trait-default-greet",
+    "language": "rust",
+    "topic": "特征与默认方法",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "trait Greet {\n    fn name(&self) -> &str;\n    fn greet(&self) -> String {\n        format!(\"hi {}\", self.name())\n    }\n}\n\nstruct User;\nstruct Robot;\n\nimpl Greet for User {\n    fn name(&self) -> &str { \"user\" }\n}\n\nimpl Greet for Robot {\n    fn name(&self) -> &str { \"robot\" }\n    fn greet(&self) -> String { format!(\"beep {}\", self.name()) }\n}\n\nfn main() {\n    let u = User;\n    let r = Robot;\n    println!(\"{} | {}\", u.greet(), r.greet());\n}",
+    "question": "关于「特征与默认方法」，程序运行后的控制台输出是什么？",
+    "options": [
+      "hi robot | beep user",
+      "hi user | beep robot",
+      "beep user | beep robot",
+      "hi user | hi robot"
+    ],
+    "answerIndex": 1,
+    "explanation": "Greet 为 greet 提供默认实现，User 只实现 name，所以 u.greet() 使用默认方法，拼接出 hi user。Robot 同时重写了 greet，方法调用走 Robot 的实现，输出 beep robot。两个调用用分隔符连接，结果为 hi user | beep robot。",
+    "expectedOutput": "hi user | beep robot",
+    "tags": [
+      "trait",
+      "默认方法",
+      "方法重写"
+    ]
+  },
+  {
+    "id": "rs-shared-ref-mutation",
+    "language": "rust",
+    "topic": "可变性与共享引用",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "struct Counter {\n    count: u32,\n}\n\nfn bump(counter: &Counter) {\n    counter.count += 1;\n}\n\nfn main() {\n    let mut counter = Counter { count: 0 };\n    bump(&counter);\n    println!(\"{}\", counter.count);\n}",
+    "question": "这段代码编译失败的原因是什么？",
+    "options": [
+      "Counter 没有实现 Copy，所以不能传给 bump",
+      "main 中的 counter 没有声明为 mut",
+      "u32 类型不支持 += 运算",
+      "bump 接收的是 &Counter（共享引用），不能通过它修改字段 count"
+    ],
+    "answerIndex": 3,
+    "explanation": "bump 的参数类型是共享引用 &Counter，借用规则只允许通过 &T 读取，不能修改字段；counter.count += 1 需要可变访问，因此编译失败。修复方式是把参数改为 &mut Counter，并在调用处写 bump(&mut counter)；仅把 main 中的变量声明为 mut 并不够。",
+    "tags": [
+      "可变性",
+      "共享引用",
+      "借用检查"
+    ]
+  },
+  {
+    "id": "rs-clone-deep-copy",
+    "language": "rust",
+    "topic": "克隆与深拷贝",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "fn main() {\n    let original = vec![String::from(\"hi\")];\n    let snapshot = original.clone();\n    let mut edited = snapshot.clone();\n    edited[0].push('!');\n    println!(\"{} {} {}\", original[0], snapshot[0], edited[0]);\n}",
+    "question": "关于「克隆与深拷贝」，程序运行后的控制台输出是什么？",
+    "options": [
+      "hi! hi hi!",
+      "hi hi! hi!",
+      "hi hi hi!",
+      "hi! hi! hi!"
+    ],
+    "answerIndex": 2,
+    "explanation": "Vec::clone 会连同其中的 String 一起深拷贝，得到独立的堆分配；edited 再次 clone snapshot 后单独 push，不影响 original 与 snapshot。三个字符串分别是 hi、hi、hi!，因此输出 hi hi hi!。",
+    "expectedOutput": "hi hi hi!",
+    "tags": [
+      "clone",
+      "深拷贝",
+      "Vec"
+    ]
+  }
+]

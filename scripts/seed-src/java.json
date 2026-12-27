@@ -1,0 +1,229 @@
+[
+  {
+    "id": "java-string-interning",
+    "language": "java",
+    "topic": "字符串相等",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "public class Main {\n    public static void main(String[] args) {\n        String a = \"java\";\n        String b = new String(\"java\");\n        String c = \"ja\" + \"va\";\n        System.out.println((a == b) + \" \" + (a == c) + \" \" + a.equals(b));\n    }\n}",
+    "question": "比较字符串 a、b、c 的引用与内容后，控制台会输出什么？",
+    "options": [
+      "false false true",
+      "false true true",
+      "true true true",
+      "true false false"
+    ],
+    "answerIndex": 1,
+    "explanation": "String 字面量会进入字符串常量池，a 与 c 指向同一个已驻留对象，所以 a == c 为 true。b 通过 new 在堆上创建新对象，与 a 引用不同，因此 a == b 为 false。equals 比较内容，结果仍为 true。",
+    "expectedOutput": "false true true",
+    "tags": [
+      "String",
+      "intern",
+      "相等"
+    ]
+  },
+  {
+    "id": "java-integer-cache",
+    "language": "java",
+    "topic": "自动装箱与缓存",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 127, b = 127;\n        Integer c = 128, d = 128;\n        System.out.println((a == b) + \" \" + (c == d) + \" \" + c.equals(d));\n    }\n}",
+    "question": "自动装箱产生的 a、b、c、d 做比较后，控制台会输出什么？",
+    "options": [
+      "true true true",
+      "false false true",
+      "true false true",
+      "false true false"
+    ],
+    "answerIndex": 2,
+    "explanation": "Integer 的自动装箱会调用 valueOf，-128 到 127 之间的值使用共享缓存。127 两次装箱得到同一对象，故 a == b 为 true；128 超出缓存范围，c 与 d 是两个不同对象，== 为 false，而 equals 比较数值仍为 true。",
+    "expectedOutput": "true false true",
+    "tags": [
+      "Integer",
+      "缓存",
+      "装箱"
+    ]
+  },
+  {
+    "id": "java-int-overflow",
+    "language": "java",
+    "topic": "int 整数溢出",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "public class Main {\n    public static void main(String[] args) {\n        int max = Integer.MAX_VALUE;\n        int next = max + 1;\n        int x = 2_000_000_000;\n        int y = x + x;\n        System.out.println(next + \" \" + y);\n    }\n}",
+    "question": "两次 int 加法发生回绕后，控制台会输出什么？",
+    "options": [
+      "-2147483647 -294967296",
+      "-2147483648 294967296",
+      "-2147483648 -294967296",
+      "编译错误：2_000_000_000 超出 int 范围"
+    ],
+    "answerIndex": 2,
+    "explanation": "Java 的 int 运算按 32 位补码回绕。Integer.MAX_VALUE 加 1 得到最小负数 -2147483648；两个 2_000_000_000 相加后同样按模 2^32 回绕，得到 -294967296。代码不会抛出异常，也不会自动提升为 long。",
+    "expectedOutput": "-2147483648 -294967296",
+    "tags": [
+      "int",
+      "溢出",
+      "补码"
+    ]
+  },
+  {
+    "id": "java-dynamic-dispatch",
+    "language": "java",
+    "topic": "继承与重写",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "class A {\n    String f() { return \"A\"; }\n    String g() { return \"g:\" + f(); }\n}\nclass B extends A {\n    @Override\n    String f() { return \"B\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A a = new B();\n        System.out.println(a.f() + \" \" + a.g());\n    }\n}",
+    "question": "通过静态类型 A 调用 f() 和 g() 时，控制台会输出什么？",
+    "options": [
+      "B g:B",
+      "A g:A",
+      "B g:A",
+      "编译错误：A.g 无法访问 B.f"
+    ],
+    "answerIndex": 0,
+    "explanation": "非静态方法默认采用虚方法调用。虽然 a 的静态类型是 A，但实际对象是 B，因此 a.f() 调用 B 重写的 f；A.g() 内部的 this.f() 也会动态分派到 B.f()，最终输出 B g:B。",
+    "expectedOutput": "B g:B",
+    "tags": [
+      "继承",
+      "重写",
+      "动态分派"
+    ]
+  },
+  {
+    "id": "java-static-init-order",
+    "language": "java",
+    "topic": "静态初始化顺序",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "public class Main {\n    static int x = 10;\n    static {\n        x += 5;\n        System.out.println(\"static \" + x);\n    }\n    static int y = x * 2;\n    public static void main(String[] args) {\n        System.out.println(y);\n    }\n}",
+    "question": "类的静态字段按源码顺序初始化后，控制台会输出什么？",
+    "options": [
+      "仅输出 30",
+      "static 10，然后输出 30",
+      "static 15，然后输出 15",
+      "static 15\n30"
+    ],
+    "answerIndex": 3,
+    "explanation": "类首次被主动使用时先执行静态初始化，顺序按源码：x 先赋值为 10，静态块把 x 加到 15 并输出一行，随后 y 才被赋值为 x * 2 即 30。main 中再输出 y，因此两行依次是 static 15 和 30。",
+    "expectedOutput": "static 15\n30",
+    "tags": [
+      "static",
+      "类初始化",
+      "执行顺序"
+    ]
+  },
+  {
+    "id": "java-type-erasure",
+    "language": "java",
+    "topic": "泛型类型擦除",
+    "kind": "behavior",
+    "difficulty": 3,
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> strings = new ArrayList<>();\n        List<Integer> ints = new ArrayList<>();\n        strings.add(\"x\");\n        ints.add(1);\n        System.out.println(strings.getClass() == ints.getClass());\n    }\n}",
+    "question": "程序运行后，关于 getClass() 比较的结果及原因，下列哪项正确？",
+    "options": [
+      "编译错误：getClass() 不能用于泛型集合",
+      "输出 false：不同泛型参数会生成不同的类",
+      "输出 true：类型参数被擦除，运行时两者都是 ArrayList",
+      "输出 true：因为 String 和 Integer 的父类都是 Object"
+    ],
+    "answerIndex": 2,
+    "explanation": "泛型只存在于编译期，List<String> 与 List<Integer> 的类型参数会被擦除，运行时两者的对象都是 ArrayList。getClass() 返回同一个 Class 对象，所以比较结果为 true；这与元素类型无关。",
+    "tags": [
+      "泛型",
+      "类型擦除",
+      "List"
+    ]
+  },
+  {
+    "id": "java-switch-finally",
+    "language": "java",
+    "topic": "switch 穿透与 finally",
+    "kind": "bug",
+    "difficulty": 3,
+    "code": "public class Main {\n    static String f(int n) {\n        String r = \"\";\n        try {\n            switch (n) {\n                case 1:\n                    r += \"A\";\n                case 2:\n                    r += \"B\";\n                    break;\n                default:\n                    r += \"X\";\n            }\n            return r;\n        } finally {\n            r += \"F\";\n        }\n    }\n    public static void main(String[] args) {\n        System.out.println(f(1));\n    }\n}",
+    "question": "方法 f(1) 的返回值是什么，原因是什么？",
+    "options": [
+      "ABF：finally 会在返回前把 F 追加到返回值中",
+      "A：switch 只执行匹配到的第一个 case",
+      "AB：case 1 缺少 break 发生穿透，finally 修改局部变量不改变已确定的返回值",
+      "编译错误：finally 中不能修改局部变量 r"
+    ],
+    "answerIndex": 2,
+    "explanation": "case 1 后没有 break，会穿透到 case 2，r 依次拼接为 AB。return r 时返回值已经确定；finally 虽然把局部变量 r 改成 ABF，但只修改局部变量，不会改变即将返回的字符串，因此 f(1) 仍返回 AB。",
+    "tags": [
+      "switch",
+      "finally",
+      "穿透"
+    ]
+  },
+  {
+    "id": "java-array-pairs-complexity",
+    "language": "java",
+    "topic": "嵌套循环与复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "public class Main {\n    static int pairs(int[] a) {\n        int count = 0;\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] == a[j]) {\n                    count++;\n                }\n            }\n        }\n        return count;\n    }\n    public static void main(String[] args) {\n        System.out.println(pairs(new int[]{1, 2, 1, 3, 1}));\n    }\n}",
+    "question": "方法 pairs 的时间复杂度、额外空间复杂度与返回值分别是什么？",
+    "options": [
+      "O(n) 时间，O(n) 额外空间，返回 3",
+      "O(n^2) 时间，O(n) 额外空间，返回 2",
+      "O(n log n) 时间，O(1) 额外空间，返回 3",
+      "O(n^2) 时间，O(1) 额外空间，返回 3"
+    ],
+    "answerIndex": 3,
+    "explanation": "两层循环遍历所有 i<j 的下标对，比较 a[i] 与 a[j]，因此时间复杂度是 O(n^2)；只用常数个变量，额外空间为 O(1)。数组里数字 1 出现 3 次，产生 C(3,2)=3 个相等数对，返回 3。",
+    "tags": [
+      "数组",
+      "复杂度",
+      "双循环"
+    ]
+  },
+  {
+    "id": "java-interface-default-method",
+    "language": "java",
+    "topic": "接口默认方法",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "public class Main {\n    interface Greeter {\n        default String greet() { return \"default\"; }\n    }\n    static class Plain implements Greeter {}\n    static class Loud implements Greeter {\n        public String greet() { return \"loud\"; }\n    }\n    public static void main(String[] args) {\n        Greeter a = new Plain();\n        Greeter b = new Loud();\n        System.out.println(a.greet() + \" \" + b.greet());\n    }\n}",
+    "question": "通过接口类型 Greeter 调用 greet() 后，控制台输出的内容是什么？",
+    "options": [
+      "default loud",
+      "default default",
+      "loud loud",
+      "编译错误：Plain 没有实现 greet()"
+    ],
+    "answerIndex": 0,
+    "explanation": "接口中的 default 方法提供默认实现。Plain 没有重写 greet，因此调用接口提供的默认实现，返回 default；Loud 重写了 greet，通过 Greeter 引用调用时动态分派到 Loud 的实现，返回 loud。两者拼接后输出 default loud。",
+    "expectedOutput": "default loud",
+    "tags": [
+      "接口",
+      "default方法",
+      "多态"
+    ]
+  },
+  {
+    "id": "java-try-with-resources-order",
+    "language": "java",
+    "topic": "try-with-resources",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "public class Main {\n    static class Resource implements AutoCloseable {\n        private final String name;\n        Resource(String name) {\n            this.name = name;\n            System.out.println(\"open \" + name);\n        }\n        @Override\n        public void close() {\n            System.out.println(\"close \" + name);\n        }\n    }\n    public static void main(String[] args) {\n        try (Resource a = new Resource(\"A\");\n             Resource b = new Resource(\"B\")) {\n            System.out.println(\"body\");\n        }\n    }\n}",
+    "question": "两个资源在 try-with-resources 中创建后，控制台按什么顺序输出哪些内容？",
+    "options": [
+      "open A，open B，body，close B，close A",
+      "open A，open B，body，close A，close B",
+      "open A，body，open B，close A，close B",
+      "open A，open B，close A，close B，body"
+    ],
+    "answerIndex": 0,
+    "explanation": "try-with-resources 会按声明顺序创建资源，依次输出 open A、open B；然后执行代码块输出 body；退出时按声明的逆序自动关闭资源，先 close B 再 close A，因此共输出五行。",
+    "expectedOutput": "open A\nopen B\nbody\nclose B\nclose A",
+    "tags": [
+      "try-with-resources",
+      "AutoCloseable",
+      "关闭顺序"
+    ]
+  }
+]

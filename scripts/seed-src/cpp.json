@@ -1,0 +1,230 @@
+[
+  {
+    "id": "cpp-pass-by-value-reference",
+    "language": "cpp",
+    "topic": "指针、引用与传参",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "#include <iostream>\nvoid byValue(int x) { x += 10; }\nvoid byRef(int& x) { x += 10; }\nvoid byPtr(int* x) { *x += 10; }\nint main() {\n    int a = 1;\n    int* p = &a;\n    byValue(*p);\n    byRef(a);\n    byPtr(p);\n    std::cout << a << '\\n';\n}",
+    "question": "依次调用 byValue、byRef、byPtr 后，变量 a 的输出是什么？",
+    "options": [
+      "1",
+      "11",
+      "21",
+      "31"
+    ],
+    "answerIndex": 2,
+    "explanation": "byValue 接收的是副本，对 x 的修改不影响实参；byRef 通过引用直接修改 a；byPtr 通过指针解引用修改 a。每次成功修改都会累加 10，所以 a 最终为 21，程序输出 21。",
+    "expectedOutput": "21",
+    "tags": [
+      "指针",
+      "引用",
+      "传参"
+    ]
+  },
+  {
+    "id": "cpp-vector-growth-amortized",
+    "language": "cpp",
+    "topic": "vector 扩容与均摊复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "#include <vector>\nint main() {\n    std::vector<int> v;\n    for (int i = 0; i < 100000; ++i) {\n        v.push_back(i);\n    }\n    return 0;\n}",
+    "question": "连续 n 次 push_back 的均摊时间复杂度，以及扩容方式，下列哪项正确？",
+    "options": [
+      "每次插入都搬移全部元素，总时间 O(n^2)",
+      "最坏 O(1)，因为扩容时只搬移新加入的一个元素",
+      "均摊 O(log n)，因为每次扩容都要二分查找位置",
+      "均摊 O(1)；容量不足时通常按几何级数扩容并搬移旧元素"
+    ],
+    "answerIndex": 3,
+    "explanation": "vector 在容量不足时会重新分配更大的缓冲区并搬移旧元素。标准库通常按几何级数增长，每个元素在一系列 push_back 中被搬移的次数有常数上界，因此 n 次插入的总拷贝代价为 O(n)，均摊每次 O(1)。",
+    "tags": [
+      "vector",
+      "扩容",
+      "均摊复杂度"
+    ]
+  },
+  {
+    "id": "cpp-virtual-destructor",
+    "language": "cpp",
+    "topic": "虚析构函数",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "#include <iostream>\nstruct Base {\n    virtual ~Base() { std::cout << \"B\"; }\n};\nstruct Derived : Base {\n    ~Derived() override { std::cout << \"D\"; }\n};\nint main() {\n    Base* p = new Derived();\n    delete p;\n    std::cout << '\\n';\n}",
+    "question": "Base 的析构函数声明为 virtual，这对通过 Base* 执行 delete 的结果起什么作用？",
+    "options": [
+      "只调用 Base 析构输出 B",
+      "编译错误：Derived 不能使用 override 标记析构函数",
+      "先输出 D，再输出 B，随后换行",
+      "只调用 Derived 析构输出 D，Base 析构被跳过"
+    ],
+    "answerIndex": 2,
+    "explanation": "析构函数声明为 virtual 后，delete 一个 Base* 会按对象的动态类型调用析构函数。这里动态类型是 Derived，因此先执行 Derived 的析构函数输出 D，再执行 Base 的析构函数输出 B，最后换行。",
+    "tags": [
+      "虚析构",
+      "多态",
+      "delete"
+    ]
+  },
+  {
+    "id": "cpp-unsigned-overflow",
+    "language": "cpp",
+    "topic": "无符号整数溢出",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "#include <iostream>\n#include <cstdint>\n#include <limits>\nint main() {\n    std::uint32_t a = std::numeric_limits<std::uint32_t>::max();\n    a += 1;\n    std::uint8_t b = 250;\n    b += 10;\n    std::cout << a << ' ' << static_cast<int>(b) << '\\n';\n}",
+    "question": "uint32_t 与 uint8_t 回绕后，控制台输出什么？",
+    "options": [
+      "4294967295 4",
+      "0 260",
+      "0 4",
+      "编译错误：无符号数不能自增到超出表示范围"
+    ],
+    "answerIndex": 2,
+    "explanation": "uint32_t 与 uint8_t 都是无符号类型，运算按模 2 的对应位宽回绕，这是 C++ 明确定义的行为。uint32_t 最大值加 1 得到 0；uint8_t 的 250 加 10 后取模 256 得到 4，程序输出 0 4。",
+    "expectedOutput": "0 4",
+    "tags": [
+      "无符号",
+      "溢出",
+      "uint8_t"
+    ]
+  },
+  {
+    "id": "cpp-operator-precedence",
+    "language": "cpp",
+    "topic": "运算符优先级",
+    "kind": "predict_output",
+    "difficulty": 3,
+    "code": "#include <iostream>\nint main() {\n    int x = 1 + 2 * 3;\n    int y = 10 - 2 - 3;\n    bool z = 3 & 1 == 1;\n    int w = 1 << 2 + 1;\n    std::cout << x << ' ' << y << ' ' << z << ' ' << w << '\\n';\n}",
+    "question": "四个表达式中运算符的优先级决定结果，控制台输出什么？",
+    "options": [
+      "7 5 0 8",
+      "7 5 1 8",
+      "9 5 1 8",
+      "7 9 1 32"
+    ],
+    "answerIndex": 1,
+    "explanation": "乘法优先于加法，1 + 2 * 3 得 7；减法和加法同级且左结合，10 - 2 - 3 得 5；相等比较优先于按位与，3 & (1 == 1) 得 1；相加优先于左移，1 << (2 + 1) 得 8。bool 默认输出 1。",
+    "expectedOutput": "7 5 1 8",
+    "tags": [
+      "优先级",
+      "位移",
+      "位运算"
+    ]
+  },
+  {
+    "id": "cpp-move-semantics",
+    "language": "cpp",
+    "topic": "移动语义",
+    "kind": "predict_output",
+    "difficulty": 3,
+    "code": "#include <iostream>\n#include <string>\n#include <utility>\nstruct Box {\n    std::string s;\n    explicit Box(std::string v) : s(std::move(v)) {}\n    Box(const Box& other) : s(other.s) { std::cout << 'C'; }\n    Box(Box&& other) noexcept : s(std::move(other.s)) { std::cout << 'M'; }\n};\nint main() {\n    Box a(\"hi\");\n    Box b = a;\n    Box c = std::move(a);\n    std::cout << '\\n';\n}",
+    "question": "构造 b 与 c 时分别调用拷贝还是移动构造函数，输出什么？",
+    "options": [
+      "CC",
+      "MC",
+      "CM",
+      "MM"
+    ],
+    "answerIndex": 2,
+    "explanation": "Box b = a 调用拷贝构造函数，输出 C；Box c = std::move(a) 把 a 转为右值，调用移动构造函数，输出 M。移动后 a 的内容处于有效但未指定状态，不过代码不再读取它，因此输出 CM。",
+    "expectedOutput": "CM",
+    "tags": [
+      "移动语义",
+      "拷贝构造",
+      "std::move"
+    ]
+  },
+  {
+    "id": "cpp-template-const-ref",
+    "language": "cpp",
+    "topic": "函数模板与 const 引用",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "#include <iostream>\ntemplate <typename T>\nconst T& larger(const T& a, const T& b) {\n    return (a < b) ? b : a;\n}\nint main() {\n    int x = 3, y = 7;\n    const int& r = larger(x, y);\n    x = 10;\n    std::cout << r << ' ' << larger(x, y) << '\\n';\n}",
+    "question": "保留引用 r 并再次调用 larger 后，控制台输出什么？",
+    "options": [
+      "7 7",
+      "10 10",
+      "3 7",
+      "7 10"
+    ],
+    "answerIndex": 3,
+    "explanation": "larger 是函数模板，返回 const T&，不会复制实参。首次调用 larger(x, y) 时返回 y 的引用，所以 r 绑定到 y，之后修改 x 不影响 r，输出 7；第二次调用 larger(x, y) 时 x 已为 10，返回 x 的引用，输出 10。",
+    "expectedOutput": "7 10",
+    "tags": [
+      "模板",
+      "const引用",
+      "函数返回值"
+    ]
+  },
+  {
+    "id": "cpp-static-member-count",
+    "language": "cpp",
+    "topic": "静态成员计数",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "#include <iostream>\nstruct Counter {\n    static int count;\n    Counter() { ++count; }\n    ~Counter() { --count; }\n};\nint Counter::count = 0;\nint main() {\n    Counter a;\n    {\n        Counter b;\n        Counter c;\n    }\n    std::cout << Counter::count << '\\n';\n}",
+    "question": "内层作用域结束并打印 Counter::count 时，输出什么？",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "0"
+    ],
+    "answerIndex": 1,
+    "explanation": "静态成员 count 属于类而不是某个对象，构造函数使其自增，析构函数使其自减。创建 a、b、c 后 count 为 3；内层作用域结束时 b 和 c 析构，count 降为 1；a 要到 main 结束才析构，所以程序输出 1。",
+    "expectedOutput": "1",
+    "tags": [
+      "static",
+      "静态成员",
+      "生命周期"
+    ]
+  },
+  {
+    "id": "cpp-construction-destruction-order",
+    "language": "cpp",
+    "topic": "构造与析构顺序",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "#include <iostream>\nstruct Part {\n    const char* name;\n    Part(const char* n) : name(n) { std::cout << '+' << name; }\n    ~Part() { std::cout << '-' << name; }\n};\nstruct Whole {\n    Part first{\"first\"};\n    Part second{\"second\"};\n    Whole() { std::cout << 'W'; }\n    ~Whole() { std::cout << \"~W\"; }\n};\nint main() {\n    {\n        Whole w;\n    }\n    std::cout << '\\n';\n}",
+    "question": "构造并销毁 Whole 对象时，控制台按什么顺序输出？",
+    "options": [
+      "+first+secondW~W-second-first",
+      "+first+secondW-second-first~W",
+      "+first+secondW~W-first-second",
+      "+second+firstW~W-first-second"
+    ],
+    "answerIndex": 0,
+    "explanation": "构造时先按成员声明顺序初始化 first 和 second，再执行 Whole 的构造函数体；析构时顺序相反：先执行 ~Whole 的函数体，再逆序析构成员 second、first。因此输出 +first+secondW~W-second-first。",
+    "expectedOutput": "+first+secondW~W-second-first",
+    "tags": [
+      "构造顺序",
+      "析构顺序",
+      "成员初始化"
+    ]
+  },
+  {
+    "id": "cpp-operator-overloading",
+    "language": "cpp",
+    "topic": "运算符重载",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "#include <iostream>\nstruct Vec {\n    int x;\n    int y;\n    Vec operator+(const Vec& other) const {\n        return Vec{x + other.x, y + other.y};\n    }\n};\nint main() {\n    Vec a{1, 2};\n    Vec b{3, 4};\n    Vec c = a + b;\n    std::cout << c.x << ',' << c.y << '\\n';\n}",
+    "question": "执行 Vec 的加法运算符重载后，控制台输出的内容是什么？",
+    "options": [
+      "4,6",
+      "3,4",
+      "4,2",
+      "1,2"
+    ],
+    "answerIndex": 0,
+    "explanation": "Vec 定义了成员 operator+，a + b 会调用它并返回一个临时 Vec，其成员按顺序初始化为 1 + 3 = 4 和 2 + 4 = 6。随后分别输出 c.x 和 c.y，中间用逗号分隔，最终输出 4,6。",
+    "expectedOutput": "4,6",
+    "tags": [
+      "运算符重载",
+      "struct",
+      "返回值"
+    ]
+  }
+]

@@ -1,0 +1,363 @@
+[
+  {
+    "id": "py-mutable-default",
+    "language": "python",
+    "topic": "可变默认参数",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "def push(item, box=[]):\n    box.append(item)\n    return box\n\nprint(push(1))\nprint(push(2))",
+    "question": "以下代码两行输出依次是什么？",
+    "options": [
+      "第一行 [1]，第二行 [2]",
+      "第一行 [1]，第二行 [1, 2]",
+      "两行都输出 [1, 2]",
+      "抛出 TypeError，因为默认参数不能是列表"
+    ],
+    "answerIndex": 1,
+    "explanation": "默认参数在函数定义时只创建一次。第一次调用把 1 加入默认列表并返回 [1]；第二次调用复用同一个列表，加入 2 后输出 [1, 2]。若默认值写成 None 并在函数内创建新列表，可避免状态被多次调用共享。",
+    "expectedOutput": "[1]\n[1, 2]",
+    "tags": [
+      "默认参数",
+      "可变对象",
+      "Python"
+    ]
+  },
+  {
+    "id": "py-late-binding-loop",
+    "language": "python",
+    "topic": "闭包晚绑定",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "actions = []\nfor i in range(3):\n    actions.append(lambda: i)\n\nprint([a() for a in actions])",
+    "question": "代码想得到 [0, 1, 2]，但实际不符预期。以下代码会输出什么？",
+    "options": [
+      "[0, 1, 2]",
+      "[0, 0, 0]",
+      "[2, 2, 2]",
+      "[1, 2, 3]"
+    ],
+    "answerIndex": 2,
+    "explanation": "lambda 的主体在调用时才读取闭包变量 i，三个函数共享同一个 i。循环结束后 i 为 2，因此每个调用都返回 2。把循环改成在默认参数或工厂函数中绑定当前值，例如 lambda i=i: i，才能得到 [0, 1, 2]。",
+    "tags": [
+      "闭包",
+      "lambda",
+      "循环"
+    ]
+  },
+  {
+    "id": "py-slice-step",
+    "language": "python",
+    "topic": "切片步长",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "word = \"code\"\nprint(word[::-1], word[1:3], word[-2:])",
+    "question": "关于「切片步长」，以下代码的输出是什么？",
+    "options": [
+      "code od de",
+      "edoc co de",
+      "edoc od ed",
+      "edoc od de"
+    ],
+    "answerIndex": 3,
+    "explanation": "切片 word[::-1] 使用步长 -1，得到反转字符串 edoc；word[1:3] 取索引 1、2，得到 od；word[-2:] 从倒数第二个字符取到末尾，得到 de。三个结果用空格分隔输出。",
+    "expectedOutput": "edoc od de",
+    "tags": [
+      "切片",
+      "字符串",
+      "步长"
+    ]
+  },
+  {
+    "id": "py-comprehension-scope",
+    "language": "python",
+    "topic": "推导式作用域",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "x = 7\nvalues = [x * 2 for x in range(3)]\nprint(x, values)",
+    "question": "关于「推导式作用域」，以下代码的输出是什么？",
+    "options": [
+      "7 [0, 2, 4]",
+      "3 [0, 2, 4]",
+      "7 [2, 4, 6]",
+      "3 [2, 4, 6]"
+    ],
+    "answerIndex": 0,
+    "explanation": "在 Python 3 中，列表推导式有独立作用域，内部的 x 不会覆盖外层的 x，所以外层 x 仍为 7。推导式遍历 range(3)，依次得到 0、1、2，乘以 2 后列表为 [0, 2, 4]。",
+    "expectedOutput": "7 [0, 2, 4]",
+    "tags": [
+      "推导式",
+      "作用域",
+      "Python"
+    ]
+  },
+  {
+    "id": "py-generator-exhaust",
+    "language": "python",
+    "topic": "生成器状态",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "def gen():\n    yield 1\n    yield 2\n    yield 3\n\ng = gen()\nprint(next(g))\nprint(sum(g))",
+    "question": "关于「生成器状态」，以下代码的输出是什么？",
+    "options": [
+      "两行依次是 1 和 6",
+      "两行依次是 1 和 3",
+      "两行依次是 1 和 5",
+      "抛出 StopIteration"
+    ],
+    "answerIndex": 2,
+    "explanation": "生成器是惰性的，第一次 next(g) 只执行到第一个 yield，返回 1 并暂停。随后 sum(g) 从暂停处继续，依次取出剩余 2、3，求和得到 5，因此第二行输出 5。",
+    "expectedOutput": "1\n5",
+    "tags": [
+      "生成器",
+      "yield",
+      "惰性求值"
+    ]
+  },
+  {
+    "id": "py-decorator-name",
+    "language": "python",
+    "topic": "装饰器元信息",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "def logged(fn):\n    def wrapper(*args):\n        return fn(*args)\n    return wrapper\n\n@logged\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3), add.__name__)",
+    "question": "执行后 add.__name__ 的值是什么？",
+    "options": [
+      "add",
+      "wrapper",
+      "logged",
+      "fn"
+    ],
+    "answerIndex": 1,
+    "explanation": "装饰器 logged 返回内部函数 wrapper，@logged 把模块中的 add 这个名字重新绑定到 wrapper。由于没有使用 functools.wraps 复制原函数的元信息，add.__name__ 变成了 wrapper，而不是 add。调用 add(2, 3) 仍返回 5。",
+    "tags": [
+      "装饰器",
+      "闭包",
+      "__name__"
+    ]
+  },
+  {
+    "id": "py-mro-super",
+    "language": "python",
+    "topic": "MRO 与 super",
+    "kind": "predict_output",
+    "difficulty": 3,
+    "code": "class A:\n    def f(self):\n        return \"A\"\n\nclass B(A):\n    def f(self):\n        return \"B\" + super().f()\n\nclass C(A):\n    def f(self):\n        return \"C\" + super().f()\n\nclass D(B, C):\n    def f(self):\n        return \"D\" + super().f()\n\nprint(D().f())",
+    "question": "关于「MRO 与 super」，以下代码的输出是什么？",
+    "options": [
+      "DBCA",
+      "DABC",
+      "DBAC",
+      "DB"
+    ],
+    "answerIndex": 0,
+    "explanation": "D 的 MRO 是 [D, B, C, A, object]。每个 super() 都按这个线性顺序查找下一个实现，因此调用链为 D→B→C→A，字符串依次拼接为 DBCA。若写成 D(A, B) 或改变继承顺序，结果会不同。",
+    "expectedOutput": "DBCA",
+    "tags": [
+      "MRO",
+      "super",
+      "多继承"
+    ]
+  },
+  {
+    "id": "py-finally-return",
+    "language": "python",
+    "topic": "finally 与 return",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "def run():\n    try:\n        return \"try\"\n    finally:\n        print(\"finally\")\n\nprint(run())",
+    "question": "以下代码的输出顺序是什么？",
+    "options": [
+      "先输出 try，再输出 finally",
+      "只输出 try",
+      "抛出异常，finally 不会执行",
+      "先输出 finally，再输出 try"
+    ],
+    "answerIndex": 3,
+    "explanation": "try 中的 return 会先准备返回值，但在真正返回前仍要执行 finally。因此 finally 中的 print 先输出 finally，随后函数返回字符串 try，外层 print 再输出 try。",
+    "expectedOutput": "finally\ntry",
+    "tags": [
+      "finally",
+      "异常",
+      "return"
+    ]
+  },
+  {
+    "id": "py-str-bytes",
+    "language": "python",
+    "topic": "str 与 bytes",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "word = \"run\"\ndata = word.encode(\"utf-8\")\nprint(data[0], data[1:3], word[1:3], type(data[0]).__name__)",
+    "question": "关于「str 与 bytes」，以下代码的输出是什么？",
+    "options": [
+      "114 b'un' un bytes",
+      "114 b'un' un int",
+      "b'r' b'un' un int",
+      "114 un un int"
+    ],
+    "answerIndex": 1,
+    "explanation": "字符串 run 经 UTF-8 编码得到 bytes 对象 b'run'。对 bytes 取单个索引得到整数 114，切片得到新的 bytes 对象 b'un'；对 str 切片得到字符串 un。data[0] 的类型是 int，而非只有一个字符的 bytes。",
+    "expectedOutput": "114 b'un' un int",
+    "tags": [
+      "bytes",
+      "字符串",
+      "编码"
+    ]
+  },
+  {
+    "id": "py-truthiness-count",
+    "language": "python",
+    "topic": "真值判断",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "values = [0, \"\", [], {}, None, \"0\", [0]]\nprint(sum(bool(v) for v in values))",
+    "question": "关于「真值判断」，以下代码的输出是什么？",
+    "options": [
+      "2",
+      "3",
+      "5",
+      "7"
+    ],
+    "answerIndex": 0,
+    "explanation": "bool 转换中，0、空字符串、空列表、空字典和 None 都是假值，共 5 个。非空字符串 \"0\" 和非空列表 [0] 都是真值，因此 True 的数量为 2，求和输出 2。",
+    "expectedOutput": "2",
+    "tags": [
+      "真值",
+      "bool",
+      "空值"
+    ]
+  },
+  {
+    "id": "py-star-unpack",
+    "language": "python",
+    "topic": "星号解包",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "a, *b, c = [1, 2, 3, 4]\nprint(a, b, c)\nprint(*[a, *b], sep=\"-\")",
+    "question": "关于「星号解包」，以下代码的两行输出依次是什么？",
+    "options": [
+      "1 [2, 3, 4] 和 1-2-3-4",
+      "1 [2, 3] 4 和 1-2-3-4",
+      "1 2 3 4 和 1-2-3",
+      "1 [2, 3] 4 和 1-2-3"
+    ],
+    "answerIndex": 3,
+    "explanation": "赋值时 a 取第一个元素 1，c 取最后一个 4，中间剩余元素组成列表 b=[2, 3]。第二次打印先用星号把 [1, 2, 3] 展开为三个位置参数，再以 - 作为分隔符，所以输出 1-2-3。",
+    "expectedOutput": "1 [2, 3] 4\n1-2-3",
+    "tags": [
+      "解包",
+      "*args",
+      "列表"
+    ]
+  },
+  {
+    "id": "py-list-alias",
+    "language": "python",
+    "topic": "列表别名",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "a = [[0] * 2] * 2\na[0][0] = 9\nprint(a)\nprint(a[0] is a[1])",
+    "question": "修改 a[0][0] 后，关于 a 的结构哪项描述正确？",
+    "options": [
+      "两个子列表互相独立，a 为 [[9, 0], [0, 0]]",
+      "外层列表会复制一份，a 仍为 [[0, 0], [0, 0]]",
+      "两个子列表引用同一个对象，a 为 [[9, 0], [9, 0]]",
+      "a[0] is a[1] 为 False，且 a 为 [[9, 0], [0, 0]]"
+    ],
+    "answerIndex": 2,
+    "explanation": "[0] * 2 创建一个列表，外层再乘 2 只重复引用，因此 a 的两个元素指向同一行。a[0][0] = 9 会同时改变两行，a[0] is a[1] 为 True。构造独立行可用 [[0] * 2 for _ in range(2)]。",
+    "tags": [
+      "别名",
+      "列表",
+      "浅拷贝"
+    ]
+  },
+  {
+    "id": "py-dict-merge",
+    "language": "python",
+    "topic": "字典合并顺序",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "d1 = {\"a\": 1, \"b\": 2}\nd2 = {\"b\": 20, \"c\": 3}\nmerged = {**d1, **d2}\nprint(list(merged))\nprint(merged[\"b\"])",
+    "question": "关于「字典合并顺序」，以下代码的两行输出依次是什么？",
+    "options": [
+      "['a', 'b', 'c'] 和 2",
+      "['a', 'b', 'c'] 和 20",
+      "['a', 'c', 'b'] 和 20",
+      "['b', 'a', 'c'] 和 20"
+    ],
+    "answerIndex": 1,
+    "explanation": "字典保持插入顺序。使用 {**d1, **d2} 合并时，已有键 b 保留第一次出现的位置，但值被 d2 中的 20 覆盖；新键 c 追加到末尾，所以键顺序为 a、b、c，b 的值为 20。",
+    "expectedOutput": "['a', 'b', 'c']\n20",
+    "tags": [
+      "字典",
+      "合并",
+      "顺序"
+    ]
+  },
+  {
+    "id": "py-remove-while-iterating",
+    "language": "python",
+    "topic": "遍历时删除元素",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "nums = [1, 2, 3, 4, 5]\nfor x in nums:\n    if x < 4:\n        nums.remove(x)\nprint(nums)",
+    "question": "代码想删除所有小于 4 的元素，但结果不符合预期。print 实际输出什么？",
+    "options": [
+      "[4, 5]",
+      "[2, 3, 4, 5]",
+      "[5]",
+      "[2, 4, 5]"
+    ],
+    "answerIndex": 3,
+    "explanation": "在 for 循环中删除元素会让列表后续元素前移，而迭代索引继续向前，从而跳过部分元素。删除 1 后，索引 1 直接指向 3，2 被跳过；再删除 3 后，剩下 [2, 4, 5]。应遍历副本或用推导式过滤。",
+    "tags": [
+      "列表",
+      "遍历",
+      "常见错误"
+    ]
+  },
+  {
+    "id": "py-nested-loop-complexity",
+    "language": "python",
+    "topic": "时间复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "def common_count(a, b):\n    total = 0\n    for x in a:\n        for y in b:\n            if x == y:\n                total += 1\n    return total",
+    "question": "设 n 为 a 的长度、m 为 b 的长度，函数最坏时间复杂度是什么？",
+    "options": [
+      "O(n * m)",
+      "O(n + m)",
+      "O(n log n)",
+      "O(1)"
+    ],
+    "answerIndex": 0,
+    "explanation": "外层循环遍历 a 的 n 个元素，内层循环对每个 x 遍历 b 的 m 个元素，比较次数为 n×m。比较和计数都是常数时间操作，因此最坏时间复杂度为 O(n * m)，空间复杂度为 O(1)。",
+    "tags": [
+      "复杂度",
+      "嵌套循环"
+    ]
+  },
+  {
+    "id": "py-list-membership-complexity",
+    "language": "python",
+    "topic": "去重复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "def dedupe(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result",
+    "question": "设 n 为 items 的长度，函数最坏时间复杂度是什么？",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(1)"
+    ],
+    "answerIndex": 2,
+    "explanation": "对每个元素都要执行 item not in result，而列表成员判断会线性扫描 result。最坏情况下 result 逐渐变长，累计比较次数约为 1+2+…+n，因此时间复杂度是 O(n²)。改用 set 记录已见元素可降为平均 O(n)。",
+    "tags": [
+      "复杂度",
+      "去重",
+      "列表"
+    ]
+  }
+]

@@ -1,0 +1,413 @@
+[
+  {
+    "id": "js-closure-counter",
+    "language": "javascript",
+    "topic": "闭包",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "function createCounter() {\n  let count = 0;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = createCounter();\nconsole.log(next(), next(), next());",
+    "question": "createCounter 返回的函数连续调用三次，控制台会输出什么？",
+    "options": [
+      "1 2 3",
+      "0 1 2",
+      "1 1 1",
+      "3 3 3"
+    ],
+    "answerIndex": 0,
+    "explanation": "返回的函数闭包捕获了 createCounter 调用时创建的局部变量 count，每次调用都会修改同一个 count，因此三次依次返回 1、2、3。若每次调用都从 0 开始，说明没有共享这份闭包状态。",
+    "expectedOutput": "1 2 3",
+    "tags": [
+      "闭包",
+      "函数",
+      "作用域"
+    ]
+  },
+  {
+    "id": "js-hoisting-order",
+    "language": "javascript",
+    "topic": "变量提升",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "console.log(typeof greet, typeof later);\n\nfunction greet() {\n  return \"hi\";\n}\n\nvar later = 1;",
+    "question": "代码执行后，两次 typeof 检查的结果依次是什么？",
+    "options": [
+      "undefined undefined",
+      "function undefined",
+      "function number",
+      "undefined number"
+    ],
+    "answerIndex": 1,
+    "explanation": "函数声明在进入作用域时就被整体提升，因此 greet 在打印时已经可用，typeof 得到 function；var 只提升声明而不提升赋值，later 此时的值是 undefined。把 var 换成 let 会因暂时性死区而抛错。",
+    "expectedOutput": "function undefined",
+    "tags": [
+      "变量提升",
+      "函数声明",
+      "作用域"
+    ]
+  },
+  {
+    "id": "js-this-arrow",
+    "language": "javascript",
+    "topic": "this 绑定",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "const counter = {\n  value: 3,\n  start() {\n    const double = () => this.value * 2;\n    return double();\n  },\n};\n\nconsole.log(counter.start());",
+    "question": "调用 counter.start() 后控制台输出什么？",
+    "options": [
+      "3",
+      "NaN",
+      "6",
+      "undefined"
+    ],
+    "answerIndex": 2,
+    "explanation": "start 作为对象方法调用时 this 指向 counter；箭头函数没有自己的 this，会继承外层 start 的 this，因此 double() 中的 this.value 是 3，返回 6。",
+    "expectedOutput": "6",
+    "tags": [
+      "this",
+      "箭头函数",
+      "对象方法"
+    ]
+  },
+  {
+    "id": "js-prototype-method",
+    "language": "javascript",
+    "topic": "原型链",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "function Dog(name) {\n  this.name = name;\n}\n\nDog.prototype.bark = function () {\n  return this.name + \" barks\";\n};\n\nconst dog = new Dog(\"Rex\");\nconsole.log(dog.bark(), Object.hasOwn(dog, \"bark\"));",
+    "question": "调用 dog.bark() 并检查自有属性后，控制台输出什么？",
+    "options": [
+      "Rex barks true",
+      "undefined false",
+      "undefined true",
+      "Rex barks false"
+    ],
+    "answerIndex": 3,
+    "explanation": "bark 挂在 Dog.prototype 上，实例 dog 通过原型链找到它；因此 dog.bark() 返回 'Rex barks'，而 bark 不是 dog 的自有属性，Object.hasOwn 返回 false。",
+    "expectedOutput": "Rex barks false",
+    "tags": [
+      "原型链",
+      "构造函数",
+      "对象属性"
+    ]
+  },
+  {
+    "id": "js-coercion-plus-minus",
+    "language": "javascript",
+    "topic": "类型转换",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "console.log(1 + \"2\", \"5\" - 2, [] + {});",
+    "question": "表达式 1 + '2'、'5' - 2 与 [] + {} 的结果依次是什么？",
+    "options": [
+      "3 3 [object Object]",
+      "12 3 [object Object]",
+      "12 3 object Object",
+      "12 NaN [object Object]"
+    ],
+    "answerIndex": 1,
+    "explanation": "加号遇到字符串会做字符串拼接，1 + '2' 得到 '12'；减号只做数值运算，'5' - 2 得到 3；数组转成空字符串，普通对象转成 '[object Object]'，所以 [] + {} 得到 '[object Object]'。",
+    "expectedOutput": "12 3 [object Object]",
+    "tags": [
+      "类型转换",
+      "运算符",
+      "隐式转换"
+    ]
+  },
+  {
+    "id": "js-event-loop-order",
+    "language": "javascript",
+    "topic": "事件循环",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");",
+    "question": "同步代码、定时器回调和 Promise 回调混合执行时，控制台最终按什么顺序输出？",
+    "options": [
+      "A、D、C、B",
+      "A、D、B、C",
+      "A、B、C、D",
+      "A、C、D、B"
+    ],
+    "answerIndex": 0,
+    "explanation": "同步代码先执行，输出 A 和 D。setTimeout 回调进入宏任务队列，Promise.then 回调进入微任务队列；当前同步代码结束后先清空微任务输出 C，再执行宏任务输出 B，因此顺序为 A、D、C、B。",
+    "expectedOutput": "A\nD\nC\nB",
+    "tags": [
+      "事件循环",
+      "宏任务",
+      "微任务"
+    ]
+  },
+  {
+    "id": "js-async-await-order",
+    "language": "javascript",
+    "topic": "微任务",
+    "kind": "predict_output",
+    "difficulty": 3,
+    "code": "async function run() {\n  console.log(\"1\");\n  await null;\n  console.log(\"2\");\n}\n\nconsole.log(\"3\");\nrun();\nPromise.resolve().then(() => console.log(\"4\"));\nconsole.log(\"5\");",
+    "question": "async 函数、await 与 Promise.then 混合执行时，控制台最终按什么顺序输出？",
+    "options": [
+      "3、1、2、5、4",
+      "3、5、1、2、4",
+      "1、3、5、2、4",
+      "3、1、5、2、4"
+    ],
+    "answerIndex": 3,
+    "explanation": "先执行同步代码，依次输出 3、1、5。await 之后的续体会进入微任务队列，Promise.then 的回调也进入微任务队列；await 先产生续体，所以它排在 then 之前，随后依次输出 2、4。",
+    "expectedOutput": "3\n1\n5\n2\n4",
+    "tags": [
+      "async/await",
+      "微任务",
+      "事件循环"
+    ]
+  },
+  {
+    "id": "js-array-chain",
+    "language": "javascript",
+    "topic": "数组方法",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "const nums = [1, 2, 3, 4, 5];\nconst result = nums\n  .filter((n) => n % 2 === 1)\n  .map((n) => n * 3)\n  .reduce((sum, n) => sum + n, 0);\nconsole.log(result);",
+    "question": "filter、map 和 reduce 链式调用后，控制台输出什么？",
+    "options": [
+      "21",
+      "27",
+      "15",
+      "18"
+    ],
+    "answerIndex": 1,
+    "explanation": "filter 保留奇数得到 [1,3,5]，map 将每项乘以 3 得到 [3,9,15]，reduce 从初始值 0 开始累加，最终得到 27。链式调用中的每一步都返回新数组，不会修改 nums。",
+    "expectedOutput": "27",
+    "tags": [
+      "数组方法",
+      "filter",
+      "map",
+      "reduce"
+    ]
+  },
+  {
+    "id": "js-generator-next",
+    "language": "javascript",
+    "topic": "生成器",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "function* numbers() {\n  yield 1;\n  yield 2;\n  return 3;\n}\n\nconst it = numbers();\nconsole.log(\n  it.next().value,\n  it.next().value,\n  it.next().value,\n  it.next().done\n);",
+    "question": "连续调用四次 next() 后，控制台输出什么？",
+    "options": [
+      "1 2 undefined false",
+      "1 2 3 false",
+      "1 2 3 true",
+      "1 2 undefined true"
+    ],
+    "answerIndex": 2,
+    "explanation": "前两次 next() 依次产出 yield 的 1 和 2；第三次 next() 执行 return 3，得到 { value: 3, done: true }；生成器结束后再调用 next()，done 仍为 true。因此输出 '1 2 3 true'。",
+    "expectedOutput": "1 2 3 true",
+    "tags": [
+      "生成器",
+      "yield",
+      "迭代器"
+    ]
+  },
+  {
+    "id": "js-promise-catch-chain",
+    "language": "javascript",
+    "topic": "Promise 链",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "Promise.resolve(1)\n  .then((v) => v + 1)\n  .then(() => {\n    throw new Error(\"boom\");\n  })\n  .catch((e) => e.message)\n  .then((v) => console.log(v, \"done\"));\n\nconsole.log(\"sync\");",
+    "question": "控制台输出内容及顺序是什么？",
+    "options": [
+      "先输出 boom done，后输出 sync",
+      "只输出 sync",
+      "先输出 sync，后输出 Error: boom",
+      "先输出 sync，后输出 boom done"
+    ],
+    "answerIndex": 3,
+    "explanation": "同步代码先输出 sync。Promise.resolve(1).then 得到 2，随后抛出的错误沿链传给 catch；catch 返回错误消息 'boom'，使链恢复为 fulfilled，最后一个 then 输出 'boom done'。",
+    "expectedOutput": "sync\nboom done",
+    "tags": [
+      "Promise",
+      "catch",
+      "异步"
+    ]
+  },
+  {
+    "id": "js-getter-recompute",
+    "language": "javascript",
+    "topic": "getter 访问器",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "const user = {\n  first: \"Li\",\n  last: \"Ming\",\n  get fullName() {\n    return this.first + \" \" + this.last;\n  },\n};\n\nuser.first = \"Wang\";\nconsole.log(user.fullName);",
+    "question": "修改 user.first 后，user.fullName 输出什么？",
+    "options": [
+      "Wang Ming",
+      "Li Ming",
+      "undefined Ming",
+      "Wang"
+    ],
+    "answerIndex": 0,
+    "explanation": "getter 在每次读取 user.fullName 时都会重新执行，读取当前的 this.first 和 this.last。修改 first 后 getter 返回 'Wang Ming'，说明 getter 的结果不会被缓存成旧值。",
+    "expectedOutput": "Wang Ming",
+    "tags": [
+      "getter",
+      "对象",
+      "属性访问"
+    ]
+  },
+  {
+    "id": "js-destructuring-defaults",
+    "language": "javascript",
+    "topic": "解构赋值",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "const [a, , b = 10, ...rest] = [1, 2];\nconsole.log(a, b, rest.length);",
+    "question": "数组解构后，控制台输出什么？",
+    "options": [
+      "1 undefined 0",
+      "1 2 0",
+      "1 10 0",
+      "1 10 1"
+    ],
+    "answerIndex": 2,
+    "explanation": "数组解构按位置取值，第二项被空位跳过；第三项不存在，触发默认值 10；剩余元素为空，rest 是空数组，所以长度为 0。最终输出 '1 10 0'。",
+    "expectedOutput": "1 10 0",
+    "tags": [
+      "解构赋值",
+      "默认值",
+      "剩余参数"
+    ]
+  },
+  {
+    "id": "js-optional-chaining",
+    "language": "javascript",
+    "topic": "可选链",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "const config = {\n  server: { port: 8080 },\n  plugins: null,\n};\n\nconsole.log(\n  config.server?.port,\n  config.plugins?.enabled,\n  config.missing?.()\n);",
+    "question": "可选链表达式读取 config 时，控制台输出什么？",
+    "options": [
+      "8080 null undefined",
+      "8080 undefined undefined",
+      "8080 undefined TypeError",
+      "undefined undefined undefined"
+    ],
+    "answerIndex": 1,
+    "explanation": "可选链遇到 null 或 undefined 会立即短路并返回 undefined，而不是继续访问属性或调用，因此 plugins 为 null、missing 不存在时都不会抛出 TypeError。server.port 正常读取为 8080。",
+    "expectedOutput": "8080 undefined undefined",
+    "tags": [
+      "可选链",
+      "null",
+      "undefined"
+    ]
+  },
+  {
+    "id": "js-tdz-typeof",
+    "language": "javascript",
+    "topic": "暂时性死区",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "function read() {\n  console.log(typeof value);\n  let value = \"ready\";\n}\n\ntry {\n  read();\n} catch (error) {\n  console.log(error.name);\n}",
+    "question": "调用 read() 后，控制台输出什么？",
+    "options": [
+      "undefined",
+      "string",
+      "TypeError",
+      "ReferenceError"
+    ],
+    "answerIndex": 3,
+    "explanation": "let 声明会创建块级绑定，但在声明执行前处于暂时性死区。即使使用 typeof，读取该绑定也会抛出 ReferenceError，因此 catch 中输出 error.name 的值 'ReferenceError'。",
+    "expectedOutput": "ReferenceError",
+    "tags": [
+      "暂时性死区",
+      "let",
+      "typeof"
+    ]
+  },
+  {
+    "id": "js-symbol-property",
+    "language": "javascript",
+    "topic": "Symbol 类型",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "const id = Symbol(\"id\");\nconst user = {\n  name: \"Ada\",\n  [id]: 42,\n};\n\nconsole.log(Object.keys(user));\nconsole.log(JSON.stringify(user));",
+    "question": "关于 user 中的 Symbol 属性 [id]，下列哪项描述正确？",
+    "options": [
+      "id 会出现在 Object.keys(user) 中，但不会出现在 JSON.stringify(user) 的结果中",
+      "Object.keys(user) 只返回 ['name']，JSON.stringify(user) 也不会包含 id 属性",
+      "for...in 可以枚举到 id，所以 JSON.stringify(user) 也会包含它",
+      "Object.keys(user) 会返回 ['name', 'id']，其中 'id' 是 Symbol 的描述字符串"
+    ],
+    "answerIndex": 1,
+    "explanation": "Symbol 属性键不会被 Object.keys、for...in 或 JSON.stringify 包含，这些操作只处理字符串键；要访问它需要用 Object.getOwnPropertySymbols 或直接使用同一个 Symbol。因此常规枚举和序列化只看到 name。",
+    "tags": [
+      "Symbol",
+      "对象",
+      "JSON"
+    ]
+  },
+  {
+    "id": "js-map-parseint-bug",
+    "language": "javascript",
+    "topic": "数组 map 回调",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "const result = [\"1\", \"2\", \"3\"].map(parseInt);\nconsole.log(result);",
+    "question": "代码输出不是 [1, 2, 3]，原因是什么？",
+    "options": [
+      "parseInt 只接受字符串参数，数组元素会先被转成 number",
+      "map 的返回值总会被转换成字符串",
+      "map 会把元素、索引和原数组一起传给 parseInt，索引被当作第二个参数 radix",
+      "parseInt 在解析大于 1 的数字时总是返回 NaN"
+    ],
+    "answerIndex": 2,
+    "explanation": "map 回调会收到 (元素, 索引, 原数组) 三个参数，而 parseInt 的第二个参数是进制 radix。三组调用相当于 parseInt('1', 0)、parseInt('2', 1)、parseInt('3', 2)：后两者因进制非法或数字越界得到 NaN，实际输出 [1, NaN, NaN]。",
+    "tags": [
+      "数组方法",
+      "parseInt",
+      "回调参数"
+    ]
+  },
+  {
+    "id": "js-object-assign-shallow",
+    "language": "javascript",
+    "topic": "浅拷贝",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "const original = {\n  name: \"Ada\",\n  address: { city: \"London\" },\n};\n\nconst copy = Object.assign({}, original);\ncopy.address.city = \"Paris\";\n\nconsole.log(original.address.city);",
+    "question": "修改 copy.address.city 后，original.address.city 会变成什么？",
+    "options": [
+      "Paris，因为 Object.assign 只做浅拷贝，嵌套对象仍共享引用",
+      "London，因为 Object.assign 会递归复制所有嵌套对象",
+      "undefined，因为修改 copy 会删除 original 的 address",
+      "London，因为只有数组元素会共享引用，普通对象不会"
+    ],
+    "answerIndex": 0,
+    "explanation": "Object.assign 只复制对象顶层的可枚举属性，address 属性复制的是同一个嵌套对象引用，所以 copy.address 与 original.address 指向同一对象。修改 city 会影响 original；要深层隔离需要手动复制嵌套结构或使用深拷贝。",
+    "tags": [
+      "对象",
+      "浅拷贝",
+      "引用"
+    ]
+  },
+  {
+    "id": "js-set-duplicate-complexity",
+    "language": "javascript",
+    "topic": "时间复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "function hasDuplicate(nums) {\n  const seen = new Set();\n  for (const num of nums) {\n    if (seen.has(num)) {\n      return true;\n    }\n    seen.add(num);\n  }\n  return false;\n}",
+    "question": "对长度为 n 的数组 nums，hasDuplicate 的平均时间复杂度是多少？",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "answerIndex": 2,
+    "explanation": "循环最多遍历 n 个元素，每次循环中 Set 的 has 和 add 平均都是 O(1)，总时间与元素个数成正比，因此平均时间复杂度是 O(n)，额外空间复杂度为 O(n)。最坏情况下哈希冲突可能让单次操作退化，这里按平均情况判断。",
+    "tags": [
+      "时间复杂度",
+      "Set",
+      "数组"
+    ]
+  }
+]

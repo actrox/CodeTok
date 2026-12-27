@@ -1,0 +1,228 @@
+[
+  {
+    "id": "go-slice-append-alias",
+    "language": "go",
+    "topic": "切片扩容与别名",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := make([]int, 2, 4)\n    a[0], a[1] = 1, 2\n    b := append(a, 3)\n    c := append(a, 4)\n    b[0] = 100\n    fmt.Println(a, b, c)\n}",
+    "question": "关于「切片扩容与别名」，程序运行后的控制台输出是什么？",
+    "options": [
+      "[1 2] [100 2 3] [1 2 4]",
+      "[100 2] [100 2 3] [1 2 4]",
+      "[100 2 4] [100 2 4] [100 2 4]",
+      "[100 2] [100 2 4] [100 2 4]"
+    ],
+    "answerIndex": 3,
+    "explanation": "a 的长度为 2、容量为 4，append(a, 3) 与 append(a, 4) 都复用同一底层数组。第二次追加把索引 2 写成 4，所以 b 的第三个元素也变成 4；随后 b[0] = 100 又同时改写 a、b、c 共享的第 0 个元素。最终三个切片分别输出 [100 2]、[100 2 4]、[100 2 4]。",
+    "expectedOutput": "[100 2] [100 2 4] [100 2 4]",
+    "tags": [
+      "切片",
+      "append",
+      "底层数组"
+    ]
+  },
+  {
+    "id": "go-interface-nil",
+    "language": "go",
+    "topic": "接口与 nil",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "package main\n\nimport \"fmt\"\n\ntype MyErr struct{ msg string }\n\nfunc (e *MyErr) Error() string { return e.msg }\n\nfunc produce() error {\n    var p *MyErr\n    return p\n}\n\nfunc main() {\n    err := produce()\n    fmt.Println(err == nil)\n    if err != nil {\n        fmt.Println(\"non-nil\")\n    }\n}",
+    "question": "关于 produce() 的返回值与 err == nil 的判断，下列哪项正确？",
+    "options": [
+      "err == nil 为 true，不会输出 non-nil：内部指针值是 nil",
+      "程序编译失败：*MyErr 没有实现 error 接口",
+      "err == nil 为 false，之后会输出 non-nil：接口保存了 *MyErr 类型信息",
+      "程序 panic：produce 返回 nil 指针时自动调用 Error"
+    ],
+    "answerIndex": 2,
+    "explanation": "接口值由动态类型和动态值两部分组成。p 是值为 nil 的 *MyErr，返回成 error 后接口的动态类型是 *MyErr、动态值为 nil，因此接口整体不等于 nil。程序先输出 false，再进入 err != nil 分支输出 non-nil；此时不要调用 err.Error()，否则会解引用 nil 指针。",
+    "tags": [
+      "接口",
+      "nil",
+      "error"
+    ]
+  },
+  {
+    "id": "go-defer-order",
+    "language": "go",
+    "topic": "defer 执行顺序",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    defer fmt.Println()\n    for i := 1; i <= 3; i++ {\n        defer fmt.Print(i)\n    }\n    fmt.Print(\"start\")\n}",
+    "question": "关于「defer 执行顺序」，程序运行后的控制台输出是什么？",
+    "options": [
+      "start123",
+      "start321",
+      "321start",
+      "123start"
+    ],
+    "answerIndex": 1,
+    "explanation": "defer 的参数在注册时求值，但调用要等函数返回前才执行，多个 defer 按后进先出顺序运行。fmt.Println() 最先注册，因此最后执行并补上换行；三次 fmt.Print 依次执行输出 3、2、1。主函数先输出 start，所以最终一行是 start321。",
+    "expectedOutput": "start321",
+    "tags": [
+      "defer",
+      "LIFO",
+      "执行顺序"
+    ]
+  },
+  {
+    "id": "go-closure-counter",
+    "language": "go",
+    "topic": "闭包与状态",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc counter() func() int {\n    n := 0\n    return func() int {\n        n++\n        return n\n    }\n}\n\nfunc main() {\n    c1 := counter()\n    c2 := counter()\n    fmt.Println(c1(), c1(), c2())\n}",
+    "question": "关于「闭包与状态」，程序运行后的控制台输出是什么？",
+    "options": [
+      "1 2 1",
+      "1 2 3",
+      "1 1 1",
+      "3 3 3"
+    ],
+    "answerIndex": 0,
+    "explanation": "counter 每次调用都会创建新的局部变量 n，并返回捕获它的闭包。c1 与 c2 是两个独立闭包，各自拥有自己的 n：c1 连续调用使 n 从 0 增加到 1、2；c2 第一次调用仍从 0 增加到 1。因此三个结果依次为 1、2、1。",
+    "expectedOutput": "1 2 1",
+    "tags": [
+      "闭包",
+      "状态捕获",
+      "函数值"
+    ]
+  },
+  {
+    "id": "go-struct-embedding",
+    "language": "go",
+    "topic": "结构体嵌入",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "package main\n\nimport \"fmt\"\n\ntype Base struct{ Name string }\n\nfunc (b Base) Hello() string { return \"base:\" + b.Name }\n\ntype Child struct {\n    Base\n    Age int\n}\n\nfunc (c Child) Hello() string { return \"child:\" + c.Name }\n\nfunc main() {\n    c := Child{Base: Base{Name: \"Ada\"}, Age: 3}\n    fmt.Println(c.Name, c.Base.Name, c.Hello(), c.Base.Hello())\n}",
+    "question": "关于「结构体嵌入」，程序运行后的控制台输出是什么？",
+    "options": [
+      "Ada Ada base:Ada child:Ada",
+      "Ada Ada child:Ada child:Ada",
+      "编译错误：Child 的同名方法遮蔽 Base 方法后无法再访问",
+      "Ada Ada child:Ada base:Ada"
+    ],
+    "answerIndex": 3,
+    "explanation": "Child 嵌入 Base 后，字段 Name 与方法 Hello 会被提升，所以 c.Name 等价于 c.Base.Name。Child 自己定义的 Hello 遮蔽了提升上来的 Base.Hello，因此 c.Hello() 输出 child:Ada；显式写 c.Base.Hello() 仍能访问被遮蔽的方法，输出 base:Ada。",
+    "expectedOutput": "Ada Ada child:Ada base:Ada",
+    "tags": [
+      "结构体嵌入",
+      "方法提升",
+      "方法遮蔽"
+    ]
+  },
+  {
+    "id": "go-string-byte-slice",
+    "language": "go",
+    "topic": "字符串与 rune",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "package main\n\nimport (\n    \"fmt\"\n    \"unicode/utf8\"\n)\n\nfunc first(s string) string {\n    return s[:1]\n}\n\nfunc main() {\n    s := \"你好\"\n    fmt.Println(first(s) == \"你\", utf8.RuneCountInString(s))\n}",
+    "question": "运行程序时，first(s) == \"你\" 为 false 且第二个值为 2，原因是什么？",
+    "options": [
+      "输出 true 2；s[:1] 取到了完整的「你」",
+      "输出 false 3；s[:1] 按 rune 计数截取",
+      "输出 false 2；s[:1] 按字节截取，只得到「你」的第一个字节，不是完整字符",
+      "输出 false 2；字符串切片会从右向左截取最后一个字节"
+    ],
+    "answerIndex": 2,
+    "explanation": "程序输出 false 2。Go 的 string 本质是只读字节序列，切片下标按字节计算；UTF-8 编码下「你」占 3 个字节，s[:1] 只取到第一个字节，得到的不是完整字符，因此与「你」比较为 false；utf8.RuneCountInString(s) 返回 2。要按字符截取，可先转成 []rune 或使用 utf8.DecodeRuneInString。",
+    "tags": [
+      "string",
+      "rune",
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "go-error-wrap",
+    "language": "go",
+    "topic": "错误包装",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "package main\n\nimport (\n    \"errors\"\n    \"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc find(id int) error {\n    if id == 0 {\n        return nil\n    }\n    return fmt.Errorf(\"find %d: %w\", id, ErrNotFound)\n}\n\nfunc main() {\n    err := find(7)\n    fmt.Println(err)\n    fmt.Println(errors.Is(err, ErrNotFound))\n}",
+    "question": "关于 find(7) 返回的错误及 errors.Is 的判断，下列哪项正确？",
+    "options": [
+      "输出 find 7: not found 和 false：errors.Is 只比较最外层错误的文本",
+      "输出 find 7: not found 和 true：%w 包装保留了错误链",
+      "程序编译失败：fmt.Errorf 的 %w 只能接收指针类型的错误",
+      "输出 <nil> 和 true：id 非零时仍然返回 nil"
+    ],
+    "answerIndex": 1,
+    "explanation": "fmt.Errorf 中的 %w 把 ErrNotFound 包装进新错误，同时保留错误链；fmt.Println(err) 输出 find 7: not found。errors.Is(err, ErrNotFound) 会沿错误链比较目标错误，因此得到 true。若改用 %v 包装，错误链会丢失，errors.Is 才会返回 false。",
+    "tags": [
+      "errors.Is",
+      "%w",
+      "错误包装"
+    ]
+  },
+  {
+    "id": "go-channel-order",
+    "language": "go",
+    "topic": "通道顺序",
+    "kind": "predict_output",
+    "difficulty": 2,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    ch := make(chan int)\n    done := make(chan bool)\n    go func() {\n        for i := 1; i <= 3; i++ {\n            ch <- i\n        }\n        close(ch)\n        done <- true\n    }()\n    for v := range ch {\n        fmt.Print(v)\n    }\n    <-done\n    fmt.Println()\n}",
+    "question": "关于「通道顺序」，程序运行后的控制台输出是什么？",
+    "options": [
+      "123",
+      "321",
+      "132",
+      "1 2 3"
+    ],
+    "answerIndex": 0,
+    "explanation": "通道是先进先出的队列；单个生产者 goroutine 按 1、2、3 的顺序发送，不会打乱顺序。主 goroutine 用 range 依次接收并打印每个值；发送完成后 close(ch) 让 range 正常结束，再读取 done 等待生产者退出。因此输出为 123。",
+    "expectedOutput": "123",
+    "tags": [
+      "channel",
+      "FIFO",
+      "goroutine"
+    ]
+  },
+  {
+    "id": "go-variadic-sum",
+    "language": "go",
+    "topic": "可变参数",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc sum(nums ...int) int {\n    total := 0\n    for _, n := range nums {\n        total += n\n    }\n    return total\n}\n\nfunc main() {\n    xs := []int{1, 2, 3}\n    fmt.Println(sum(xs...), sum(), sum(1, 2), sum(xs...))\n}",
+    "question": "关于「可变参数」，程序运行后的控制台输出是什么？",
+    "options": [
+      "6 0 3 3",
+      "0 0 3 6",
+      "编译错误：sum 不能无参数调用",
+      "6 0 3 6"
+    ],
+    "answerIndex": 3,
+    "explanation": "nums ...int 是可变参数，调用时既可以逐个传参，也可以用 xs... 展开切片。sum(xs...) 求和得 6；sum() 没有实参，nums 是 nil 切片，循环不执行，返回 0；sum(1, 2) 得 3。最后一个 sum(xs...) 仍为 6，四个结果依次输出 6 0 3 6。",
+    "expectedOutput": "6 0 3 6",
+    "tags": [
+      "可变参数",
+      "切片展开",
+      "零值"
+    ]
+  },
+  {
+    "id": "go-append-amortized",
+    "language": "go",
+    "topic": "切片的均摊扩容",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "package main\n\nfunc build(n int) []int {\n    var out []int\n    for i := 0; i < n; i++ {\n        out = append(out, i)\n    }\n    return out\n}\n\nfunc main() {\n    _ = build(1000)\n}",
+    "question": "当 n 很大时，build(n) 的总时间复杂度（包含 append 扩容时的拷贝）是多少？",
+    "options": [
+      "O(n^2)：每次 append 都要拷贝已有元素",
+      "O(log n)：循环被扩容次数决定",
+      "O(n)：容量按几何级数增长，n 次 append 的拷贝总量为 O(n)",
+      "O(1)：只执行一次 append"
+    ],
+    "answerIndex": 2,
+    "explanation": "切片容量不足时，append 会分配更大的底层数组并复制旧元素；容量按几何级数增长，因此每个元素在多次扩容中被复制的总次数有常数上界，n 次追加的总拷贝代价为 O(n)。加上主循环，总时间复杂度仍为 O(n)，均摊每次 append 为 O(1)，额外空间为 O(n)。",
+    "tags": [
+      "append",
+      "扩容",
+      "均摊复杂度"
+    ]
+  }
+]

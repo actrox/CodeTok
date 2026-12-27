@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#6EF5D9</color>
+    <color name="colorPrimaryDark">#04070C</color>
+    <color name="colorAccent">#FFC66B</color>
+    <color name="codetokBackground">#04070C</color>
+</resources>

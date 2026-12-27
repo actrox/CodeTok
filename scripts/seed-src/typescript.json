@@ -1,0 +1,223 @@
+[
+  {
+    "id": "ts-narrowing-unknown",
+    "language": "typescript",
+    "topic": "类型收窄",
+    "kind": "predict_output",
+    "difficulty": 1,
+    "code": "function shout(value: unknown) {\n  if (typeof value === \"string\") {\n    return value.toUpperCase();\n  }\n  return \"unsupported\";\n}\n\nconsole.log(shout(\"code\"), shout(42));",
+    "question": "调用 shout('code') 和 shout(42) 后，控制台输出什么？",
+    "options": [
+      "CODE 42",
+      "code unsupported",
+      "CODE unsupported",
+      "TypeError"
+    ],
+    "answerIndex": 2,
+    "explanation": "typeof value === 'string' 时，TypeScript 把 unknown 收窄为 string，才能调用 toUpperCase；其他类型走返回 unsupported 的分支。因此运行输出 'CODE unsupported'。如果不做收窄，unknown 上不能直接访问字符串方法。",
+    "expectedOutput": "CODE unsupported",
+    "tags": [
+      "类型收窄",
+      "unknown",
+      "typeof"
+    ]
+  },
+  {
+    "id": "ts-generics-keyof",
+    "language": "typescript",
+    "topic": "泛型",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "function getValue<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}\n\nconst user = { name: \"Ada\", age: 30 };\nconst age = getValue(user, \"age\");\nconst userName = getValue(user, \"name\");\nconsole.log(age + 1, userName.toUpperCase());",
+    "question": "age 和 userName 的推断类型分别是什么？",
+    "options": [
+      "number 和 string",
+      "string 和 number",
+      "number 和 number",
+      "unknown 和 unknown"
+    ],
+    "answerIndex": 0,
+    "explanation": "K 被约束为 T 的键，返回类型 T[K] 会按传入的键精确取值。key 为 'age' 时 T[K] 是 number，为 'name' 时是 string，因此 age 是 number、userName 是 string。",
+    "tags": [
+      "泛型",
+      "keyof",
+      "类型推断"
+    ]
+  },
+  {
+    "id": "ts-structural-extra-prop",
+    "language": "typescript",
+    "topic": "结构化类型",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "interface Point {\n  x: number;\n  y: number;\n}\n\nfunction sumPoint(p: Point): number {\n  return p.x + p.y;\n}\n\nconst p = { x: 1, y: 2, z: 3 };\nconsole.log(sumPoint(p));",
+    "question": "把带有额外属性 z 的 p 传入 sumPoint 会发生什么？",
+    "options": [
+      "编译报错，因为 p 缺少 Point 要求的属性",
+      "编译通过并输出 3，结构化类型只要求具备所需成员",
+      "编译报错，因为 p 的属性数量必须与 Point 完全一致",
+      "编译通过并输出 6，z 也会参与求和"
+    ],
+    "answerIndex": 1,
+    "explanation": "TypeScript 采用结构化类型，只要值的类型包含 Point 所需的 x 和 y 成员即可赋值；变量 p 的多余属性不会触发对象字面量的多余属性检查。函数只访问 x 和 y，运行时输出 3。",
+    "tags": [
+      "结构化类型",
+      "接口",
+      "类型兼容"
+    ]
+  },
+  {
+    "id": "ts-discriminated-union",
+    "language": "typescript",
+    "topic": "可辨识联合",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "type Result =\n  | { status: \"success\"; data: string }\n  | { status: \"error\"; message: string };\n\nfunction render(result: Result): string {\n  if (result.status === \"success\") {\n    return result.data.toUpperCase();\n  }\n  return result.message;\n}",
+    "question": "在 if 分支内，为什么可以访问 result.data 而不能访问 result.message？",
+    "options": [
+      "因为 data 是可选属性，message 是必选属性",
+      "status 是字面量判别属性，比较后联合类型被收窄到具体成员",
+      "因为函数参数默认是 any，属性检查被推迟到运行时",
+      "因为 status 的值会在运行时被转换成布尔值"
+    ],
+    "answerIndex": 1,
+    "explanation": "status 在每个联合成员中都是不同的字面量类型，构成可辨识联合。比较 status 为 'success' 后，TypeScript 依据判别属性把 result 收窄为带 data 的成员，因此访问 result.data 合法，访问 result.message 则不行。",
+    "tags": [
+      "可辨识联合",
+      "类型收窄",
+      "字面量类型"
+    ]
+  },
+  {
+    "id": "ts-unknown-vs-any",
+    "language": "typescript",
+    "topic": "unknown 与 any",
+    "kind": "behavior",
+    "difficulty": 2,
+    "code": "const safe: unknown = \"hello\";\nconst loose: any = \"hello\";\n\nconsole.log(loose.length, typeof safe);",
+    "question": "如果尝试读取 safe.length，TypeScript 会如何反应？",
+    "options": [
+      "编译报错，因为 unknown 不能直接访问属性；any 则跳过检查",
+      "编译通过，运行时输出 5",
+      "编译报错，因为 unknown 不能接收字符串赋值",
+      "编译报错，因为 any 也不能直接访问属性"
+    ],
+    "answerIndex": 0,
+    "explanation": "unknown 是类型安全的顶层类型，使用前必须通过 typeof、类型断言等方式收窄，直接访问 safe.length 无法通过编译；any 会关闭类型检查，loose.length 可以编译，但运行时仍有风险。给 unknown 赋字符串本身是合法的。",
+    "tags": [
+      "unknown",
+      "any",
+      "类型安全"
+    ]
+  },
+  {
+    "id": "ts-readonly-assignment",
+    "language": "typescript",
+    "topic": "readonly 只读属性",
+    "kind": "bug",
+    "difficulty": 1,
+    "code": "type User = {\n  readonly id: number;\n  name: string;\n};\n\nconst user: User = { id: 1, name: \"Ada\" };\nuser.name = \"Grace\";\nuser.id = 2;",
+    "question": "TypeScript 会对哪一行报编译错误？",
+    "options": [
+      "const user: User = { id: 1, name: \"Ada\" };",
+      "user.name = \"Grace\";",
+      "user.id = 2;",
+      "不会报错，readonly 只在运行时生效"
+    ],
+    "answerIndex": 2,
+    "explanation": "readonly id 表示 id 只能在初始化对象时赋值，之后不能通过该类型的引用修改，所以 user.id = 2 会触发编译错误。name 不是只读属性，可以改成 'Grace'；类型初始化本身没有问题。",
+    "tags": [
+      "readonly",
+      "类型错误",
+      "对象类型"
+    ]
+  },
+  {
+    "id": "ts-inference-as-const",
+    "language": "typescript",
+    "topic": "类型推断",
+    "kind": "behavior",
+    "difficulty": 1,
+    "code": "const values = [1, \"two\", true];\nconst tuple = [1, \"two\", true] as const;\nconsole.log(values.length, tuple[1]);",
+    "question": "values 和 tuple 的推断类型分别是什么？",
+    "options": [
+      "(string | number | boolean)[] 和 readonly [1, 'two', true]",
+      "readonly (string | number | boolean)[] 和 readonly [1, 'two', true]",
+      "(string | number | boolean)[] 和 (string | number | boolean)[]",
+      "any[] 和 readonly [number, string, boolean]"
+    ],
+    "answerIndex": 0,
+    "explanation": "普通数组字面量没有 as const 时，TypeScript 会推断元素联合类型的可变数组 (string | number | boolean)[]；as const 会把字面量固定为 readonly 元组，元素类型收窄为字面量 1、'two' 和 true。",
+    "tags": [
+      "类型推断",
+      "as const",
+      "元组"
+    ]
+  },
+  {
+    "id": "ts-satisfies-literal",
+    "language": "typescript",
+    "topic": "satisfies 操作符",
+    "kind": "behavior",
+    "difficulty": 3,
+    "code": "type Method = \"GET\" | \"POST\";\ntype Route = {\n  path: string;\n  method: Method;\n};\n\nconst route = {\n  path: \"/users\",\n  method: \"GET\",\n} satisfies Route;\n\nconsole.log(route.method);",
+    "question": "route.method 的静态类型是什么？",
+    "options": [
+      "string",
+      "Method",
+      "\"GET\"",
+      "unknown"
+    ],
+    "answerIndex": 2,
+    "explanation": "satisfies 会检查对象是否符合 Route，但不会像类型注解那样把变量类型拓宽为 Route。因为 method 被检查为合法的 'GET' 字面量，route.method 的静态类型保留为字面量类型 'GET'，而不是 string 或 Method。",
+    "tags": [
+      "satisfies",
+      "字面量类型",
+      "类型检查"
+    ]
+  },
+  {
+    "id": "ts-binary-search-complexity",
+    "language": "typescript",
+    "topic": "时间复杂度",
+    "kind": "complexity",
+    "difficulty": 2,
+    "code": "function indexOf(items: readonly number[], target: number): number {\n  let low = 0;\n  let high = items.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (items[mid] === target) {\n      return mid;\n    }\n    if (items[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}",
+    "question": "对长度为 n 的有序数组调用 indexOf，时间复杂度是多少？",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "answerIndex": 1,
+    "explanation": "每轮循环都把搜索区间缩小一半：先取中点，与目标比较后丢弃一半。最多进行约 log₂n 轮，因此时间复杂度是 O(log n)；数组已有序是二分查找成立的前提，若数组无序则不能直接使用该算法。",
+    "tags": [
+      "时间复杂度",
+      "二分查找",
+      "数组"
+    ]
+  },
+  {
+    "id": "ts-exhaustive-never",
+    "language": "typescript",
+    "topic": "穷尽检查",
+    "kind": "bug",
+    "difficulty": 2,
+    "code": "type Shape =\n  | { kind: \"circle\"; radius: number }\n  | { kind: \"square\"; side: number }\n  | { kind: \"triangle\"; base: number; height: number };\n\nfunction assertNever(value: never): never {\n  throw new Error(\"unexpected shape\");\n}\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case \"circle\":\n      return Math.PI * shape.radius ** 2;\n    case \"square\":\n      return shape.side ** 2;\n    default:\n      return assertNever(shape);\n  }\n}",
+    "question": "default 分支中的 assertNever(shape) 为什么会编译报错？",
+    "options": [
+      "因为 assertNever 的参数类型 never 不能接受任何实参",
+      "因为 area 的返回类型 number 与 never 不兼容",
+      "因为 shape.kind 在 default 分支被推断为 string",
+      "因为 switch 没有覆盖 triangle，default 分支的 shape 仍可能是 triangle，不能赋给 never"
+    ],
+    "answerIndex": 3,
+    "explanation": "Shape 有 circle、square、triangle 三个成员，switch 只处理了前两个，因此 default 中的 shape 仍可能是 triangle。assertNever 的参数是 never，triangle 不能赋给它，编译器会报错；补齐 triangle 分支后 default 中的 shape 才会收窄为 never。",
+    "tags": [
+      "可辨识联合",
+      "never",
+      "穷尽检查"
+    ]
+  }
+]
