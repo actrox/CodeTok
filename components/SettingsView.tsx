@@ -1,5 +1,6 @@
 "use client";
 
+import { ModelTools } from "@/lib/tokai/ModelTools";
 import { useEffect, useMemo, useRef, useState } from "react";
 import packageJson from "../package.json";
 import { testConnection } from "@/lib/ai/client";
@@ -262,6 +263,7 @@ export function SettingsView({
                 );
                 event.target.value = "";
                 if (!preset) return;
+                if(preset.baseUrl!==settings.baseUrl)setApiKey("");
                 updateSettings({
                   provider: preset.provider,
                   baseUrl: preset.baseUrl,
@@ -300,7 +302,7 @@ export function SettingsView({
               maxLength={500}
               spellCheck={false}
               placeholder="https://api.openai.com/v1"
-              onChange={(event) => updateSettings({ baseUrl: event.target.value })}
+              onChange={(event) => {setApiKey("");updateSettings({ baseUrl: event.target.value })}}
             />
             <span className="ct-field-hint">
               不需要在末尾写 /chat/completions；也可以直接填完整 endpoint。
@@ -320,6 +322,7 @@ export function SettingsView({
           </label>
         </div>
 
+        <ModelTools key={settings.baseUrl} base={settings.baseUrl} token={apiKey} choose={model=>updateSettings({model})}/>
         <div className="ct-field">
           <label className="ct-field-label" htmlFor="codetok-settings-key">
             API Key

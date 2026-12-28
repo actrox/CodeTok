@@ -1,5 +1,6 @@
 "use client";
 
+import {bindKey,readBoundKey} from "./tokai/binding";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_SETTINGS,
@@ -38,7 +39,9 @@ export function useSettings(): SettingsState {
     let active = true;
     void (async () => {
       const stored = loadSettings();
-      const key = await loadApiKeySecure(stored.rememberKey);
+      const raw = await loadApiKeySecure(stored.rememberKey);
+      const key = readBoundKey(stored.baseUrl,raw);
+      if(active && key && raw===key) await persistApiKey(bindKey(stored.baseUrl,key),stored.rememberKey);
       if (!active) return;
       setSettingsState(stored);
       setApiKeyState(key);
@@ -59,12 +62,12 @@ export function useSettings(): SettingsState {
 
   const setApiKey = useCallback((key: string) => {
     setApiKeyState(key);
-    void persistApiKey(key, settingsRef.current.rememberKey);
+    void persistApiKey(bindKey(settingsRef.current.baseUrl,key), settingsRef.current.rememberKey);
   }, []);
 
   const setRememberKey = useCallback((remember: boolean) => {
     updateSettings({ rememberKey: remember });
-    void persistApiKey(apiKeyRef.current, remember);
+    void persistApiKey(bindKey(settingsRef.current.baseUrl,apiKeyRef.current), remember);
   }, [updateSettings]);
 
   return {

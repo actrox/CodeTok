@@ -1,5 +1,6 @@
 "use client";
 
+import {Progress} from "@/lib/tokai/ModelTools";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { generateCards, type GenerateOutcome, type GeneratePhase } from "@/lib/ai/generate";
 import {
@@ -209,6 +210,7 @@ export function GenerateSheet({
       {busy ? (
         <div className="ct-generate-progress" aria-live="polite">
           <div className="ct-spinner" aria-hidden="true" />
+          <Progress/>
           <h3>{phase ? PHASE_LABELS[phase] : "正在生成…"}</h3>
           <p>
             {LANGUAGE_LABELS[language]} · {difficulty} 星难度 · {count} 张 ·{" "}

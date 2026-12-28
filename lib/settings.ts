@@ -1,3 +1,4 @@
+import {presets} from "./tokai/client";
 import { z } from "zod";
 import { QUESTION_KINDS, type QuestionKind } from "./schema";
 
@@ -50,40 +51,7 @@ export interface ProviderPreset {
   note: string;
 }
 
-export const PROVIDER_PRESETS: ProviderPreset[] = [
-  {
-    id: "openai",
-    label: "OpenAI",
-    provider: "OpenAI",
-    baseUrl: "https://api.openai.com/v1",
-    model: "gpt-4o-mini",
-    note: "需要 OpenAI API Key；请确认账户可访问该模型。",
-  },
-  {
-    id: "deepseek",
-    label: "DeepSeek",
-    provider: "DeepSeek",
-    baseUrl: "https://api.deepseek.com/v1",
-    model: "deepseek-chat",
-    note: "OpenAI-compatible 接口，适合中文出题。",
-  },
-  {
-    id: "openrouter",
-    label: "OpenRouter",
-    provider: "OpenRouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    model: "openai/gpt-4o-mini",
-    note: "模型名使用 vendor/model 形式；不同模型的跨域与价格不同。",
-  },
-  {
-    id: "ollama",
-    label: "Ollama（本地）",
-    provider: "Ollama",
-    baseUrl: "http://localhost:11434/v1",
-    model: "llama3.2",
-    note: "无需付费；启动 Ollama 时需设置 OLLAMA_ORIGINS 允许网页来源。",
-  },
-];
+export const PROVIDER_PRESETS: ProviderPreset[] = presets;
 
 function storageAvailable(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";

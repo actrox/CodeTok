@@ -1,3 +1,4 @@
+import { requestAI } from "@/lib/tokai/client";
 import type { ChatMessage } from "./prompt";
 
 export type AiErrorCode =
@@ -289,7 +290,7 @@ async function fetchCompletion(
 
   let response: Response;
   try {
-    response = await fetchImpl(url, {
+    response = await requestAI(fetchImpl,url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -304,7 +305,7 @@ async function fetchCompletion(
         ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
       }),
       signal: controller.signal,
-    });
+    }, false);
   } catch (error) {
     cleanup();
     if (req.signal?.aborted) {

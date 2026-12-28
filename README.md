@@ -2,11 +2,22 @@
 
 [在线使用](https://actrox.github.io/CodeTok/) · [下载 Android APK](https://github.com/actrox/CodeTok/releases/latest) · [设计与开发说明](./CodeTok-开发文档.md)
 
-## 0.2.0 更新
+## 0.3.0 · TokAI
+
+新增 GPT、DeepSeek、Kimi、小米 MiMo、Gemini 等预设，支持获取模型列表、手填模型、流式接收和切换地址时清空凭据。
+
+1. 在设置中选择供应商。小米按量付费和 Token Plan 使用不同地址及凭据。
+2. 填写该服务的开发者 API Key，点击「获取模型列表」并选择可用文本模型。若服务未开放列表，请按控制台手填模型 ID。切换地址后需要重新填写 Key。
+3. 可选「流式接收」，生成时显示已接收字符数。完整输出通过应用校验后再保存。服务不支持流式时请关闭。
+4. 网页和 APK 均直接连接服务，依赖网络和服务端跨域许可。测试生成可能计费。
+
+官方 GPT-5、GPT-6 和部分推理模型通过 Responses 接口调用，其他预设使用 Chat Completions 兼容接口。参考 [OpenAI](https://developers.openai.com/api/docs/models/gpt-6.1-terra)、[DeepSeek](https://api-docs.deepseek.com/)、[Kimi](https://platform.kimi.com/docs/get-api-key)、[MiMo](https://mimo.xiaomi.com/mimocode/models-provider)、[Gemini](https://ai.google.dev/gemini-api/docs/openai)。
+
+## 功能及下载
 
 选择答案即保存作答，自评后再排期。首答正确率按题取最早答案，未自评记录不参与记得率。可隐藏选项先写预测，答后对照思路。仅对带有参考输出的预测题进行文本比较，不运行用户代码。
 
-[下载 CodeTok-0.2.0.apk](https://github.com/actrox/CodeTok/releases/download/v0.2.0/CodeTok-0.2.0.apk) · [历史版本](https://github.com/actrox/CodeTok/releases)
+[下载 CodeTok-0.3.0.apk](https://github.com/actrox/CodeTok/releases/download/v0.3.0/CodeTok-0.3.0.apk) · [历史版本](https://github.com/actrox/CodeTok/releases)
 
 本次 APK 使用上一版的原生容器、当前网页构建产物和原发布证书。安装前可在 Release 核对 SHA-256。仓库不包含签名材料。自行构建时可用环境变量 `TOK_SIGNING_PROPERTIES` 指向源码目录之外的签名配置，密钥库路径相对于配置文件。
 
@@ -77,12 +88,12 @@ npm run preview      # 本地静态预览
 npm run android:sync       # build + cap sync
 npm run android:apk        # build + sync + gradle assembleRelease
 # 输出：android/app/build/outputs/apk/release/app-release.apk
-# 已签名的发布包也复制到工作区根目录：CodeTok-0.2.0.apk
+# 已签名的发布包也复制到工作区根目录：CodeTok-0.3.0.apk
 ```
 
-当前已签名的 APK：[CodeTok-0.2.0.apk](https://github.com/actrox/CodeTok/releases/download/v0.2.0/CodeTok-0.2.0.apk)（versionCode 3）。签名证书主题为 `CN=liar`，与仓库已有 GitTok 发布包的证书 SHA-256 指纹一致（`bdd14d60…34a21e`）。
+当前已签名的 APK：[CodeTok-0.3.0.apk](https://github.com/actrox/CodeTok/releases/download/v0.3.0/CodeTok-0.3.0.apk)（versionCode 4）。签名证书主题为 `CN=liar`，与仓库已有 GitTok 发布包的证书 SHA-256 指纹一致（`bdd14d60…34a21e`）。
 
-安装到 Android 设备：`adb install CodeTok-0.2.0.apk`。它与 GitTok 使用不同的 applicationId（`com.codetok.app`），可以同时安装。
+安装到 Android 设备：`adb install CodeTok-0.3.0.apk`。它与 GitTok 使用不同的 applicationId（`com.codetok.app`），可以同时安装。
 
 需要 JDK 21 与 Android SDK（Platform 37）；当前环境使用 `/opt/android-sdk`，路径写在 `android/local.properties`。发布 APK 使用本仓库已有的 `liar` 发布签名密钥（与 GitTok 相同的 Android Keystore，别名 `liar`），密钥库与 `android/keystore.properties` 已被 `.gitignore` 排除。arm64 容器里 `scripts/build-android.mjs` 会自动改用 `/opt/gradle` 与 `/opt/android-arm-tools/aapt2`，普通机器 / CI 使用项目 Gradle wrapper。
 
